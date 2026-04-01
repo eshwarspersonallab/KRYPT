@@ -1,0 +1,2939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050508" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KRYPT" />
+  <meta name="description" content="KRYPT" />
+  <title>KRYPT</title>
+  <link rel="manifest" href="" />
+  <link rel="apple-touch-icon" href="" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050508;
+      --surface: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f0eeea;
+      --text-muted: rgba(240, 238, 234, 0.4);
+      --accent: #c8f135;
+      --accent-dim: rgba(200, 241, 53, 0.12);
+      --accent-glow: rgba(200, 241, 53, 0.45);
+      --radius: 20px;
+      --radius-sm: 12px;
+      --border-bright: rgba(255, 255, 255, 0.16);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      min-height: 100dvh;
+    }
+
+    body {
+      position: relative;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Syne", system-ui, sans-serif;
+      font-weight: 400;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      background: radial-gradient(
+        ellipse 80% 60% at 0% 0%,
+        rgba(200, 241, 53, 0.18) 0%,
+        transparent 55%
+      );
+    }
+
+    body::after {
+      background: radial-gradient(
+        ellipse 70% 55% at 100% 100%,
+        rgba(80, 140, 255, 0.14) 0%,
+        transparent 50%
+      );
+    }
+
+    .app-root {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: max(1.25rem, env(safe-area-inset-top))
+        max(1.25rem, env(safe-area-inset-right))
+        max(1.25rem, env(safe-area-inset-bottom))
+        max(1.25rem, env(safe-area-inset-left));
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      max-width: 28rem;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    #lock-screen.screen,
+    #setup-screen.screen {
+      max-width: none;
+      width: 100%;
+      padding: 40px;
+      align-items: center;
+    }
+
+    .setup-screen-inner {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .setup-screen-title {
+      margin: 0 0 12px;
+      font-family: "Syne", system-ui, sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: 4px;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .setup-explain {
+      margin: 0 0 20px;
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .setup-back-btn {
+      margin-bottom: 12px;
+    }
+
+    .lock-inner {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .lock-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 56px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .lock-logo__icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-glow);
+      box-shadow: 0 0 40px var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      line-height: 1;
+      margin-bottom: 20px;
+    }
+
+    .lock-logo__title {
+      margin: 0 0 10px;
+      font-family: "Syne", system-ui, sans-serif;
+      font-weight: 800;
+      font-size: 36px;
+      letter-spacing: 8px;
+      color: var(--accent);
+    }
+
+    .lock-logo__subtitle {
+      margin: 0;
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .lock-form {
+      width: 100%;
+      max-width: 340px;
+      animation: fadeUp 0.6s ease 0.1s both;
+    }
+
+    .lock-form__label {
+      display: block;
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .lock-form__input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 1rem;
+      font-weight: 400;
+    }
+
+    .lock-form__input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    .lock-form__input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    .lock-form__error {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 400;
+      color: #ff4d6d;
+      min-height: 16px;
+      margin-top: 8px;
+    }
+
+    .lock-form__submit {
+      appearance: none;
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--bg);
+      font-family: "Syne", system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 0.875rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .lock-form__submit:hover {
+      filter: brightness(1.06);
+    }
+
+    .lock-form__submit:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .lock-form__submit:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: none;
+    }
+
+    .lock-form__submit.lock-submit--hint {
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      line-height: 1.25;
+      padding: 12px 12px;
+      white-space: normal;
+    }
+
+    .krypt-btn {
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .krypt-btn:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+
+    .icon-btn {
+      transition: transform 0.12s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    #fab-btn.fab:active {
+      transform: scale(0.92);
+    }
+
+    .lock-divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 24px 0;
+      color: var(--text-muted);
+    }
+
+    .lock-divider::before,
+    .lock-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .lock-divider__text {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 2px;
+      flex-shrink: 0;
+    }
+
+    .lock-form__ghost {
+      appearance: none;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: "Syne", system-ui, sans-serif;
+      font-weight: 600;
+      font-size: 0.8125rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, transform 0.12s ease,
+        opacity 0.12s ease;
+    }
+
+    .lock-form__ghost:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .lock-form__ghost:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-weight: 400;
+    }
+
+    h1 {
+      font-weight: 800;
+      font-size: clamp(2rem, 8vw, 2.75rem);
+      letter-spacing: -0.03em;
+      margin: 0 0 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin: 0 0 2rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    .label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .btn {
+      appearance: none;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 0.85rem 1.25rem;
+      border-radius: calc(var(--radius) - 6px);
+      border: 1px solid var(--border);
+      background: var(--accent-dim);
+      color: var(--accent);
+      cursor: pointer;
+      width: 100%;
+      margin-top: 1rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: rgba(200, 241, 53, 0.2);
+      border-color: rgba(200, 241, 53, 0.35);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .link-btn {
+      background: transparent;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .link-btn:hover {
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    input[type="password"],
+    input[type="text"] {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-weight: 400;
+      font-size: 1rem;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: calc(var(--radius) - 8px);
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text);
+    }
+
+    input:focus {
+      outline: none;
+      border-color: rgba(200, 241, 53, 0.45);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    #app-screen.screen {
+      max-width: none;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      align-items: stretch;
+      justify-content: flex-start;
+      position: relative;
+      min-height: 100dvh;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      padding: calc(56px + env(safe-area-inset-top, 0px)) 24px 0;
+    }
+
+    .app-header__brand {
+      font-family: "Syne", system-ui, sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 5px;
+      color: var(--accent);
+    }
+
+    .app-header__actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-icon-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      color: inherit;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .app-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .app-icon-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    #sync-indicator.synced {
+      border-color: var(--accent);
+      background: rgba(52, 211, 153, 0.16);
+    }
+
+    #sync-indicator.synced:hover {
+      background: rgba(52, 211, 153, 0.22);
+      border-color: var(--accent);
+    }
+
+    .github-modal__instructions {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 18px;
+    }
+
+    .github-modal__instructions p {
+      margin: 0 0 8px;
+    }
+
+    .github-modal__instructions p:last-child {
+      margin-bottom: 0;
+    }
+
+    .sync-tab-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sync-status-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .sync-status-row {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sync-status-row + .sync-status-row {
+      margin-top: 12px;
+    }
+
+    .sync-status-label {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .sync-status-value {
+      font-family: "Syne", system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .sync-status-value--connected {
+      color: var(--accent);
+    }
+
+    .sync-status-value--disconnected {
+      color: #ff4d6d;
+    }
+
+    .sync-repo-value {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text);
+      text-align: right;
+      word-break: break-all;
+      max-width: 65%;
+    }
+
+    .sync-info-box {
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+    }
+
+    .sync-info-box__text {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .sync-tab-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .sync-btn-primary {
+      appearance: none;
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--bg);
+      font-family: "Syne", system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .sync-btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .sync-btn-primary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sync-btn-ghost {
+      appearance: none;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: "Syne", system-ui, sans-serif;
+      font-weight: 600;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, transform 0.12s ease,
+        opacity 0.12s ease;
+    }
+
+    .sync-btn-ghost:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .sync-btn-ghost:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app-content {
+      flex: 1;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 24px 24px calc(90px + env(safe-area-inset-bottom, 0px));
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-panel {
+      display: none;
+      overflow: visible;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .tab-panel__title {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 3px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin: 0 0 16px;
+    }
+
+    #cards-list,
+    #docs-list,
+    #contacts-list {
+      min-height: 8px;
+    }
+
+    #cards-list,
+    #docs-list,
+    #contacts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .visit-card {
+      width: 100%;
+      padding: 20px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .visit-card:hover,
+    .visit-card:focus-visible {
+      background: var(--surface-hover);
+    }
+
+    .visit-card:active {
+      transform: scale(0.98);
+    }
+
+    .visit-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .visit-card__top {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .visit-card__avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .visit-card__meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .visit-card__name {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0 0 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .visit-card__role {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0 0 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .visit-card__company {
+      font-size: 13px;
+      color: rgba(240, 238, 234, 0.55);
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .visit-card__divider {
+      height: 1px;
+      background: var(--surface);
+      margin: 14px 0 10px;
+      border: none;
+    }
+
+    .visit-card__row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .visit-card__row:first-of-type {
+      margin-top: 0;
+    }
+
+    .visit-card__row-icon {
+      width: 24px;
+      flex-shrink: 0;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .visit-card__row-val {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 400;
+      word-break: break-all;
+      min-width: 0;
+    }
+
+    .doc-card {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      padding: 20px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .doc-card:hover,
+    .doc-card:focus-visible {
+      background: var(--surface-hover);
+    }
+
+    .doc-card:active {
+      transform: scale(0.98);
+      background: var(--surface-hover);
+    }
+
+    .doc-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .doc-icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .doc-icon-wrap.doc-tint-aadhaar {
+      background: rgba(255, 77, 109, 0.22);
+    }
+
+    .doc-icon-wrap.doc-tint-pan {
+      background: rgba(245, 158, 11, 0.22);
+    }
+
+    .doc-icon-wrap.doc-tint-passport {
+      background: rgba(96, 165, 250, 0.22);
+    }
+
+    .doc-icon-wrap.doc-tint-purple {
+      background: rgba(167, 139, 250, 0.22);
+    }
+
+    .doc-card__info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .doc-card__type {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .doc-card__name {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .doc-card__number {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .doc-card__chev {
+      flex-shrink: 0;
+      font-size: 22px;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1;
+      padding-left: 4px;
+    }
+
+    .cards-empty {
+      text-align: center;
+      padding: 48px 16px 32px;
+      color: var(--text-muted);
+    }
+
+    .cards-empty__icon {
+      font-size: 48px;
+      line-height: 1;
+      margin-bottom: 16px;
+      opacity: 0.6;
+    }
+
+    .cards-empty__line {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .credit-card,
+    .doc-card,
+    .visit-card {
+      animation: fadeUp 0.5s ease backwards;
+    }
+
+    .credit-card {
+      position: relative;
+      border-radius: 20px;
+      padding: 24px;
+      min-height: 190px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      cursor: pointer;
+      color: #f5f5f5;
+      text-align: left;
+      width: 100%;
+      border: none;
+      font: inherit;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .credit-card:active {
+      transform: scale(0.98);
+    }
+
+    .credit-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .credit-card::before,
+    .credit-card::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      pointer-events: none;
+    }
+
+    .credit-card::before {
+      width: 180px;
+      height: 180px;
+      top: -70px;
+      right: -50px;
+    }
+
+    .credit-card::after {
+      width: 140px;
+      height: 140px;
+      bottom: -50px;
+      left: -40px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .credit-card.card-visa {
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    }
+
+    .credit-card.card-mc {
+      background: linear-gradient(135deg, #200122, #6f0000);
+    }
+
+    .credit-card.card-amex {
+      background: linear-gradient(135deg, #134e5e, #71b280);
+    }
+
+    .credit-card.card-rupay {
+      background: linear-gradient(135deg, #1a3a2e, #2d5016, #1e4620);
+    }
+
+    .credit-card.card-default {
+      background: linear-gradient(135deg, #232526, #414345);
+    }
+
+    .credit-card__inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 142px;
+      gap: 12px;
+    }
+
+    .credit-card__top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .credit-card__bank {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .credit-card__network-emoji {
+      font-size: 22px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .credit-card__chip {
+      width: 38px;
+      height: 28px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #c9a227, #f0e6a8, #d4af37, #8b6914);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35);
+    }
+
+    .credit-card__number {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 17px;
+      font-weight: 400;
+      letter-spacing: 4px;
+      margin: 4px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .credit-card__bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .credit-card__name {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.95;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 55%;
+    }
+
+    .credit-card__exp-block {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .credit-card__exp-label {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 8px;
+      letter-spacing: 1.5px;
+      opacity: 0.75;
+      margin-bottom: 2px;
+    }
+
+    .credit-card__exp {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 13px;
+      letter-spacing: 2px;
+    }
+
+    .add-form__row {
+      display: flex;
+      gap: 12px;
+      margin-top: 0;
+    }
+
+    .add-form__row > * {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .modal-sheet select.lock-form__input {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23f0eeea' fill-opacity='0.5' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    .detail-field {
+      margin-bottom: 20px;
+    }
+
+    .detail-field__label {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .detail-field__row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .detail-field__value {
+      flex: 1;
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 14px;
+      word-break: break-all;
+      min-width: 0;
+    }
+
+    .detail-icon-btn {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      color: inherit;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .detail-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .detail-icon-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .detail-delete {
+      margin-top: 28px;
+      width: 100%;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 77, 109, 0.45);
+      background: rgba(255, 77, 109, 0.1);
+      color: #ff4d6d;
+      font-family: "Syne", system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease, background 0.15s ease;
+    }
+
+    .detail-delete:hover {
+      background: rgba(255, 77, 109, 0.18);
+    }
+
+    #fab-btn.fab {
+      position: fixed;
+      bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+      right: max(24px, env(safe-area-inset-right, 0px));
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      border: none;
+      border-radius: 18px;
+      background: var(--accent);
+      color: var(--bg);
+      font-family: "Syne", system-ui, sans-serif;
+      font-size: 26px;
+      font-weight: 400;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 8px 32px var(--accent-glow);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    #fab-btn.fab:hover {
+      filter: brightness(1.05);
+    }
+
+    #fab-btn.fab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    #fab-btn.fab.fab-btn--hidden {
+      display: none;
+    }
+
+    .app-tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-around;
+      padding: 10px max(8px, env(safe-area-inset-right, 0px))
+        calc(10px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+      background: rgba(5, 5, 8, 0.88);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      z-index: 40;
+    }
+
+    .app-tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 4px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+    }
+
+    .app-tab-item .tab-icon {
+      font-size: 22px;
+      line-height: 1;
+      transition: transform 0.2s ease;
+    }
+
+    .app-tab-item .tab-label {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 9px;
+      font-weight: 400;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .app-tab-item.active .tab-label {
+      color: var(--accent);
+    }
+
+    .app-tab-item.active .tab-icon {
+      transform: scale(1.15);
+    }
+
+    .app-tab-item:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: flex-end;
+      justify-content: stretch;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #0e0e12;
+      border: 1px solid var(--border-bright);
+      border-radius: 28px 28px 0 0;
+      padding: 12px 24px calc(48px + env(safe-area-inset-bottom, 0px));
+      animation: slideUp 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .modal-sheet__handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 2px;
+      margin: 0 auto 16px;
+      background: var(--border-bright);
+      flex-shrink: 0;
+    }
+
+    .modal-sheet > h2.tab-panel__title {
+      margin-top: 0;
+    }
+
+    #toast {
+      position: fixed;
+      top: calc(60px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      z-index: 300;
+      max-width: calc(100vw - 48px);
+      padding: 12px 20px;
+      background: #1a1a1a;
+      border: 1px solid var(--border-bright);
+      border-radius: 30px;
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text);
+      text-align: center;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(-80px);
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app-root">
+    <div id="lock-screen" class="screen active" aria-hidden="false">
+      <div class="lock-inner">
+        <div class="lock-logo">
+          <div class="lock-logo__icon" aria-hidden="true">🔒</div>
+          <h1 class="lock-logo__title">KRYPT</h1>
+          <p class="lock-logo__subtitle">YOUR ENCRYPTED VAULT</p>
+        </div>
+        <form class="lock-form" id="lock-form" action="#" method="post" novalidate onsubmit="event.preventDefault(); void unlock();">
+          <label class="lock-form__label" for="master-password">MASTER PASSWORD</label>
+          <input
+            id="master-password"
+            class="lock-form__input"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            aria-describedby="lock-error"
+          />
+          <div id="lock-error" class="lock-form__error" role="alert" aria-live="polite"></div>
+          <button type="submit" id="unlock-submit-btn" class="lock-form__submit krypt-btn">UNLOCK VAULT</button>
+          <div class="lock-divider" aria-hidden="true">
+            <span class="lock-divider__text">OR</span>
+          </div>
+          <button type="button" class="lock-form__ghost krypt-btn" onclick="showScreen('setup-screen')">CREATE NEW VAULT</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="setup-screen" class="screen" aria-hidden="true">
+      <div class="lock-inner setup-screen-inner">
+        <button type="button" class="lock-form__ghost krypt-btn setup-back-btn" onclick="showScreen('lock-screen')">← BACK</button>
+        <h1 class="setup-screen-title">Create vault</h1>
+        <p class="setup-explain">Your data is encrypted locally with AES-256. The password never leaves your device.</p>
+        <div class="lock-form setup-form">
+          <label class="lock-form__label" for="setup-password">NEW PASSWORD</label>
+          <input id="setup-password" class="lock-form__input" type="password" autocomplete="off" aria-describedby="setup-error" />
+          <label class="lock-form__label" for="setup-confirm" style="margin-top: 14px">CONFIRM PASSWORD</label>
+          <input id="setup-confirm" class="lock-form__input" type="password" autocomplete="off" />
+          <div id="setup-error" class="lock-form__error" role="alert" aria-live="polite"></div>
+          <button type="button" class="lock-form__submit krypt-btn" onclick="void createVault();">CREATE VAULT</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="app-screen" class="screen" aria-hidden="true">
+      <header class="app-header">
+        <span class="app-header__brand">KRYPT</span>
+        <div class="app-header__actions">
+          <button type="button" id="sync-indicator" class="app-icon-btn icon-btn" aria-label="Sync status" onclick="switchTab('sync')">☁️</button>
+          <button type="button" class="app-icon-btn icon-btn" aria-label="Lock vault" onclick="lockVault()">🔒</button>
+        </div>
+      </header>
+      <div class="app-content">
+        <div id="tab-cards" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-cards" aria-hidden="false">
+          <h2 class="tab-panel__title">Cards</h2>
+          <div id="cards-list"></div>
+        </div>
+        <div id="tab-docs" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-docs" aria-hidden="true">
+          <h2 class="tab-panel__title">Documents</h2>
+          <div id="docs-list"></div>
+        </div>
+        <div id="tab-contacts" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-contacts" aria-hidden="true">
+          <h2 class="tab-panel__title">Contacts</h2>
+          <div id="contacts-list"></div>
+        </div>
+        <div id="tab-sync" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-sync" aria-hidden="true"></div>
+      </div>
+      <button type="button" id="fab-btn" class="fab" onclick="openAddModal()">+</button>
+      <nav class="app-tabbar" aria-label="Main" role="tablist">
+        <button type="button" class="app-tab-item active" data-tab="cards" id="tab-btn-cards" role="tab" aria-selected="true" onclick="switchTab('cards')">
+          <span class="tab-icon" aria-hidden="true">💳</span>
+          <span class="tab-label">Cards</span>
+        </button>
+        <button type="button" class="app-tab-item" data-tab="docs" id="tab-btn-docs" role="tab" aria-selected="false" onclick="switchTab('docs')">
+          <span class="tab-icon" aria-hidden="true">📄</span>
+          <span class="tab-label">Docs</span>
+        </button>
+        <button type="button" class="app-tab-item" data-tab="contacts" id="tab-btn-contacts" role="tab" aria-selected="false" onclick="switchTab('contacts')">
+          <span class="tab-icon" aria-hidden="true">👤</span>
+          <span class="tab-label">Contacts</span>
+        </button>
+        <button type="button" class="app-tab-item" data-tab="sync" id="tab-btn-sync" role="tab" aria-selected="false" onclick="switchTab('sync')">
+          <span class="tab-icon" aria-hidden="true">☁️</span>
+          <span class="tab-label">Sync</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <div id="add-modal" class="modal-overlay" aria-hidden="true" onclick="if (event.target === this) closeModal('add-modal');">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="add-modal-heading" onclick="event.stopPropagation();">
+      <div class="modal-sheet__handle" aria-hidden="true"></div>
+      <h2 id="add-modal-heading" class="tab-panel__title">Add item</h2>
+      <div id="add-modal-content"></div>
+    </div>
+  </div>
+
+  <div id="detail-modal" class="modal-overlay" aria-hidden="true" aria-labelledby="detail-modal-heading" onclick="if (event.target === this) closeModal('detail-modal');">
+    <div class="modal-sheet" role="dialog" aria-modal="true" onclick="event.stopPropagation();">
+      <div class="modal-sheet__handle" aria-hidden="true"></div>
+      <div id="detail-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="github-modal" class="modal-overlay" aria-hidden="true" aria-labelledby="github-modal-heading" onclick="if (event.target === this) closeModal('github-modal');">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="github-modal-heading" onclick="event.stopPropagation();">
+      <div class="modal-sheet__handle" aria-hidden="true"></div>
+      <h2 id="github-modal-heading" class="tab-panel__title">GitHub sync</h2>
+      <div class="github-modal__instructions">
+        <p>Create a private repo on GitHub.</p>
+        <p>Generate a fine-grained token with Contents: Read &amp; Write.</p>
+      </div>
+      <label class="lock-form__label" for="gh-user">GitHub Username</label>
+      <input id="gh-user" class="lock-form__input" type="text" autocomplete="off" spellcheck="false" />
+      <label class="lock-form__label" for="gh-repo" style="margin-top: 14px">Repository Name</label>
+      <input id="gh-repo" class="lock-form__input" type="text" autocomplete="off" spellcheck="false" />
+      <label class="lock-form__label" for="gh-token" style="margin-top: 14px">Personal Access Token</label>
+      <input id="gh-token" class="lock-form__input" type="password" autocomplete="off" spellcheck="false" />
+      <div id="github-error" class="lock-form__error" style="margin-top: 10px" role="alert" aria-live="polite"></div>
+      <button type="button" class="lock-form__submit krypt-btn" style="margin-top: 16px" onclick="void saveGitHub();">CONNECT &amp; TEST</button>
+      <button type="button" class="lock-form__ghost krypt-btn" onclick="closeModal('github-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    var masterKey = null;
+    var vaultData = { cards: [], docs: [], contacts: [] };
+    var currentTab = "cards";
+
+    function switchTab(tab) {
+      currentTab = tab;
+      var panels = document.querySelectorAll("#app-screen .tab-panel");
+      for (var i = 0; i < panels.length; i++) {
+        var p = panels[i];
+        var id = p.id.replace(/^tab-/, "");
+        var on = id === tab;
+        p.classList.toggle("active", on);
+        p.setAttribute("aria-hidden", on ? "false" : "true");
+      }
+      var items = document.querySelectorAll(".app-tab-item");
+      for (var j = 0; j < items.length; j++) {
+        var item = items[j];
+        var t = item.getAttribute("data-tab");
+        var active = t === tab;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-selected", active ? "true" : "false");
+      }
+      var fab = document.getElementById("fab-btn");
+      if (fab) fab.classList.toggle("fab-btn--hidden", tab === "sync");
+      if (tab === "sync") renderSyncTab();
+    }
+
+    function getGHConfig() {
+      try {
+        var raw = localStorage.getItem("krypt_gh");
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function updateSyncIndicator() {
+      var btn = document.getElementById("sync-indicator");
+      if (!btn) return;
+      btn.classList.toggle("synced", !!getGHConfig());
+    }
+
+    function openGitHubModal() {
+      var err = document.getElementById("github-error");
+      if (err) err.textContent = "";
+      var cfg = getGHConfig();
+      var u = document.getElementById("gh-user");
+      var r = document.getElementById("gh-repo");
+      var t = document.getElementById("gh-token");
+      if (u) u.value = cfg && cfg.user ? cfg.user : "";
+      if (r) r.value = cfg && cfg.repo ? cfg.repo : "";
+      if (t) t.value = "";
+      var m = document.getElementById("github-modal");
+      if (m) {
+        m.classList.add("open");
+        m.setAttribute("aria-hidden", "false");
+      }
+    }
+
+    async function saveGitHub() {
+      var userEl = document.getElementById("gh-user");
+      var repoEl = document.getElementById("gh-repo");
+      var tokenEl = document.getElementById("gh-token");
+      var errEl = document.getElementById("github-error");
+      if (!userEl || !repoEl || !tokenEl || !errEl) return;
+      var u = userEl.value.trim();
+      var r = repoEl.value.trim();
+      var t = tokenEl.value.trim();
+      if (!u || !r || !t) {
+        errEl.textContent = "Fill all fields.";
+        return;
+      }
+      errEl.textContent = "Testing connection...";
+      var url = "https://api.github.com/repos/" + encodeURIComponent(u) + "/" + encodeURIComponent(r);
+      try {
+        var res = await fetch(url, {
+          headers: { Authorization: "token " + t }
+        });
+        if (!res.ok) {
+          errEl.textContent = "Repo not found or token invalid";
+          return;
+        }
+        errEl.textContent = "";
+        localStorage.setItem(
+          "krypt_gh",
+          JSON.stringify({ user: u, repo: r, token: t })
+        );
+        closeModal("github-modal");
+        updateSyncIndicator();
+        renderSyncTab();
+        showToast("GitHub connected ✓");
+      } catch (e) {
+        errEl.textContent = "Repo not found or token invalid";
+      }
+    }
+
+    function disconnectGH() {
+      localStorage.removeItem("krypt_gh");
+      updateSyncIndicator();
+      renderSyncTab();
+      showToast("Disconnected");
+    }
+
+    function utf8ToB64(str) {
+      var bytes = new TextEncoder().encode(str);
+      var bin = "";
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function b64ToUtf8(b64) {
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function ghContentsKryptUrl(cfg) {
+      return (
+        "https://api.github.com/repos/" +
+        encodeURIComponent(cfg.user) +
+        "/" +
+        encodeURIComponent(cfg.repo) +
+        "/contents/krypt.enc"
+      );
+    }
+
+    async function pushToGitHub() {
+      var cfg = getGHConfig();
+      if (!cfg) return;
+      showToast("Pushing...");
+      var vaultRaw = localStorage.getItem("krypt_vault");
+      var saltRaw = localStorage.getItem("krypt_salt");
+      if (!vaultRaw || !saltRaw) {
+        showToast("No vault data to push");
+        return;
+      }
+      var payloadStr = JSON.stringify({
+        vault: vaultRaw,
+        salt: saltRaw,
+        updated: new Date().toISOString()
+      });
+      var base64payload = utf8ToB64(payloadStr);
+      var url = ghContentsKryptUrl(cfg);
+      var authHeaders = {
+        Authorization: "token " + cfg.token,
+        Accept: "application/vnd.github+json"
+      };
+      try {
+        var sha = undefined;
+        var getRes = await fetch(url, { headers: authHeaders });
+        if (getRes.status === 200) {
+          var existing = await getRes.json();
+          if (existing && existing.sha) sha = existing.sha;
+        }
+        var putBody = {
+          message: "KRYPT sync " + new Date().toISOString(),
+          content: base64payload
+        };
+        if (sha) putBody.sha = sha;
+        var putRes = await fetch(url, {
+          method: "PUT",
+          headers: Object.assign({ "Content-Type": "application/json" }, authHeaders),
+          body: JSON.stringify(putBody)
+        });
+        if (!putRes.ok) {
+          showToast("Error: push failed");
+          return;
+        }
+        showToast("Pushed to GitHub ✓");
+      } catch (e) {
+        showToast("Error: push failed");
+      }
+    }
+
+    async function pullFromGitHub() {
+      var cfg = getGHConfig();
+      if (!cfg) return;
+      showToast("Pulling...");
+      try {
+        var url = ghContentsKryptUrl(cfg);
+        var res = await fetch(url, {
+          headers: {
+            Authorization: "token " + cfg.token,
+            Accept: "application/vnd.github+json"
+          }
+        });
+        if (!res.ok) {
+          showToast("File not found on GitHub");
+          return;
+        }
+        var fileJson = await res.json();
+        var rawB64 = String(fileJson.content || "").replace(/\s/g, "");
+        var decoded = b64ToUtf8(rawB64);
+        var parsed = JSON.parse(decoded);
+        if (parsed.vault == null || parsed.salt == null) throw new Error("invalid");
+        localStorage.setItem(
+          "krypt_vault",
+          typeof parsed.vault === "string" ? parsed.vault : JSON.stringify(parsed.vault)
+        );
+        localStorage.setItem(
+          "krypt_salt",
+          typeof parsed.salt === "string" ? parsed.salt : String(parsed.salt)
+        );
+        if (masterKey) {
+          vaultData = await loadVault(masterKey);
+          normalizeVaultData();
+        }
+        renderAll();
+        showToast("Pulled from GitHub ✓");
+      } catch (e) {
+        showToast("Error: pull failed");
+      }
+    }
+
+    function renderSyncTab() {
+      var panel = document.getElementById("tab-sync");
+      if (!panel) return;
+      updateSyncIndicator();
+      var cfg = getGHConfig();
+      var connected = !!(cfg && cfg.user && cfg.repo);
+      var statusRow1 =
+        '<div class="sync-status-row">' +
+        '<span class="sync-status-label">STATUS</span>' +
+        '<span class="sync-status-value ' +
+        (connected ? "sync-status-value--connected" : "sync-status-value--disconnected") +
+        '">' +
+        (connected ? "● CONNECTED" : "● NOT CONNECTED") +
+        "</span></div>";
+      var statusRow2 = connected
+        ? '<div class="sync-status-row">' +
+          '<span class="sync-status-label">REPO</span>' +
+          '<span class="sync-repo-value">' +
+          escapeHtml(cfg.user + "/" + cfg.repo) +
+          "</span></div>"
+        : "";
+      var infoBox =
+        '<div class="sync-info-box">' +
+        '<p class="sync-info-box__text">🔐 Data is encrypted with AES-256 before upload.<br />' +
+        "Your master password never leaves your device.<br />" +
+        "GitHub only stores the encrypted blob.</p>" +
+        "</div>";
+      var actions;
+      if (connected) {
+        actions =
+          '<div class="sync-tab-actions">' +
+          '<button type="button" class="sync-btn-primary krypt-btn" onclick="void pushToGitHub();">⬆ PUSH TO GITHUB</button>' +
+          '<button type="button" class="sync-btn-ghost krypt-btn" onclick="void pullFromGitHub();">⬇ PULL FROM GITHUB</button>' +
+          '<button type="button" class="sync-btn-ghost krypt-btn" onclick="disconnectGH()">DISCONNECT</button>' +
+          "</div>";
+      } else {
+        actions =
+          '<div class="sync-tab-actions">' +
+          '<button type="button" class="sync-btn-primary krypt-btn" onclick="openGitHubModal()">CONNECT GITHUB</button>' +
+          "</div>";
+      }
+      panel.innerHTML =
+        '<h2 class="tab-panel__title">Sync</h2>' +
+        '<div class="sync-tab-layout">' +
+        '<div class="sync-status-card">' +
+        statusRow1 +
+        statusRow2 +
+        "</div>" +
+        infoBox +
+        actions +
+        "</div>";
+    }
+
+    function closeModal(id) {
+      var el = document.getElementById(String(id).replace(/^#/, ""));
+      if (el) {
+        el.classList.remove("open");
+        el.setAttribute("aria-hidden", "true");
+      }
+    }
+
+    var toastHideTimer = null;
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      if (!t) return;
+      if (toastHideTimer) {
+        clearTimeout(toastHideTimer);
+        toastHideTimer = null;
+      }
+      t.textContent = msg;
+      t.classList.add("show");
+      toastHideTimer = setTimeout(function () {
+        t.classList.remove("show");
+        toastHideTimer = null;
+      }, 2200);
+    }
+
+    var detailViewCtx = { type: null, idx: -1 };
+    var revealed = { number: false, cvv: false, pin: false };
+    var cardsListBound = false;
+    var detailModalBound = false;
+
+    function escapeHtml(s) {
+      if (s == null) return "";
+      var d = document.createElement("div");
+      d.textContent = String(s);
+      return d.innerHTML;
+    }
+
+    function normalizeVaultData() {
+      if (!vaultData || typeof vaultData !== "object") {
+        vaultData = { cards: [], docs: [], contacts: [] };
+      }
+      if (!Array.isArray(vaultData.cards)) vaultData.cards = [];
+      if (!Array.isArray(vaultData.docs)) vaultData.docs = [];
+      if (!Array.isArray(vaultData.contacts)) vaultData.contacts = [];
+    }
+
+    function networkToCardClass(net) {
+      var n = String(net || "").toLowerCase();
+      if (n === "visa") return "card-visa";
+      if (n === "mastercard") return "card-mc";
+      if (n === "amex") return "card-amex";
+      if (n === "rupay") return "card-rupay";
+      return "card-default";
+    }
+
+    function networkToEmoji(net) {
+      var n = String(net || "").toLowerCase();
+      if (n === "visa") return "💳";
+      if (n === "mastercard") return "🔴";
+      if (n === "amex") return "💎";
+      if (n === "rupay") return "🏦";
+      return "💳";
+    }
+
+    function networkToLabel(net) {
+      var n = String(net || "").toLowerCase();
+      if (n === "visa") return "Visa";
+      if (n === "mastercard") return "Mastercard";
+      if (n === "amex") return "Amex";
+      if (n === "rupay") return "RuPay";
+      return "Other";
+    }
+
+    function formatCardNumberDisplay(digits) {
+      var d = String(digits || "").replace(/\D/g, "");
+      var last = d.slice(-4);
+      if (last.length < 4) last = last.padStart(4, "•");
+      return "•••• •••• •••• " + last;
+    }
+
+    function maskCvv(cvv, revealedFlag) {
+      var c = String(cvv || "");
+      if (revealedFlag) return c || "—";
+      if (!c) return "—";
+      return Array(c.length + 1).join("•");
+    }
+
+    function maskPin(pin, revealedFlag) {
+      var p = String(pin || "");
+      if (!p) return "—";
+      if (revealedFlag) return p;
+      return Array(p.length + 1).join("•");
+    }
+
+    function maskDoc(n) {
+      var s = String(n || "");
+      if (!s) return "—";
+      var last = s.slice(-4);
+      return "••••" + last;
+    }
+
+    function docTypeIcon(t) {
+      var k = String(t || "").toLowerCase();
+      if (k === "aadhaar") return "🪪";
+      if (k === "pan") return "📋";
+      if (k === "passport") return "🛂";
+      if (k === "licence") return "🚗";
+      if (k === "voter") return "🗳️";
+      return "📄";
+    }
+
+    function docTypeTintClass(t) {
+      var k = String(t || "").toLowerCase();
+      if (k === "aadhaar") return "doc-tint-aadhaar";
+      if (k === "pan") return "doc-tint-pan";
+      if (k === "passport") return "doc-tint-passport";
+      return "doc-tint-purple";
+    }
+
+    function docTypeLabel(t) {
+      var k = String(t || "").toLowerCase();
+      if (k === "aadhaar") return "Aadhaar";
+      if (k === "pan") return "PAN";
+      if (k === "passport") return "Passport";
+      if (k === "licence") return "Driving Licence";
+      if (k === "voter") return "Voter ID";
+      return "Other";
+    }
+
+    var AVATAR_PALETTE = ["#C8F135", "#60A5FA", "#F59E0B", "#A78BFA", "#FF4D6D", "#34D399"];
+
+    function hexToRgb(hex) {
+      var h = String(hex || "").replace("#", "");
+      return {
+        r: parseInt(h.slice(0, 2), 16),
+        g: parseInt(h.slice(2, 4), 16),
+        b: parseInt(h.slice(4, 6), 16)
+      };
+    }
+
+    function colorAlpha(hex, a) {
+      var c = hexToRgb(hex);
+      return "rgba(" + c.r + "," + c.g + "," + c.b + "," + a + ")";
+    }
+
+    function nameAvatarColor(name) {
+      var s = String(name || " ");
+      var h = 0;
+      for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+      return AVATAR_PALETTE[Math.abs(h) % AVATAR_PALETTE.length];
+    }
+
+    function initialsFromName(name) {
+      var parts = String(name || "")
+        .trim()
+        .split(/\s+/)
+        .filter(function (p) {
+          return p.length > 0;
+        });
+      if (parts.length === 0) return "?";
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function visitContactRowsHtml(c) {
+      var rows = "";
+      if (c.phone && String(c.phone).trim()) {
+        rows +=
+          '<div class="visit-card__row">' +
+          '<span class="visit-card__row-icon" aria-hidden="true">📞</span>' +
+          '<span class="visit-card__row-val">' +
+          escapeHtml(String(c.phone).trim()) +
+          "</span></div>";
+      }
+      if (c.email && String(c.email).trim()) {
+        rows +=
+          '<div class="visit-card__row">' +
+          '<span class="visit-card__row-icon" aria-hidden="true">✉️</span>' +
+          '<span class="visit-card__row-val">' +
+          escapeHtml(String(c.email).trim()) +
+          "</span></div>";
+      }
+      if (c.website && String(c.website).trim()) {
+        rows +=
+          '<div class="visit-card__row">' +
+          '<span class="visit-card__row-icon" aria-hidden="true">🌐</span>' +
+          '<span class="visit-card__row-val">' +
+          escapeHtml(String(c.website).trim()) +
+          "</span></div>";
+      }
+      return rows;
+    }
+
+    var docsListBound = false;
+
+    function bindDocsList() {
+      if (docsListBound) return;
+      var list = document.getElementById("docs-list");
+      if (!list) return;
+      docsListBound = true;
+      list.addEventListener("click", function (e) {
+        var row = e.target.closest(".doc-card");
+        if (!row) return;
+        var idx = parseInt(row.getAttribute("data-index"), 10);
+        if (!isNaN(idx)) showDetail("doc", idx);
+      });
+      list.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var row = e.target.closest(".doc-card");
+        if (!row) return;
+        e.preventDefault();
+        var idx = parseInt(row.getAttribute("data-index"), 10);
+        if (!isNaN(idx)) showDetail("doc", idx);
+      });
+    }
+
+    function renderDocs() {
+      bindDocsList();
+      var list = document.getElementById("docs-list");
+      if (!list) return;
+      var docs = vaultData.docs || [];
+      if (docs.length === 0) {
+        list.innerHTML =
+          '<div class="cards-empty">' +
+          '<div class="cards-empty__icon" aria-hidden="true">📄</div>' +
+          '<p class="cards-empty__line">NO DOCS YET</p>' +
+          '<p class="cards-empty__line">TAP + TO ADD ONE</p>' +
+          "</div>";
+        return;
+      }
+      var html = "";
+      for (var i = 0; i < docs.length; i++) {
+        var d = docs[i];
+        var tint = docTypeTintClass(d.docType);
+        var icon = docTypeIcon(d.docType);
+        var typeLbl = docTypeLabel(d.docType);
+        var masked = maskDoc(d.number);
+        var delay = i * 0.06;
+        html +=
+          '<button type="button" class="doc-card" style="animation-delay:' +
+          delay +
+          's" data-index="' +
+          i +
+          '" aria-label="View document ' +
+          escapeHtml((d.name || "Document").replace(/"/g, "")) +
+          '">' +
+          '<div class="doc-icon-wrap ' +
+          tint +
+          '" aria-hidden="true">' +
+          icon +
+          "</div>" +
+          '<div class="doc-card__info">' +
+          '<div class="doc-card__type">' +
+          escapeHtml(typeLbl) +
+          "</div>" +
+          '<div class="doc-card__name">' +
+          escapeHtml(d.name || "Untitled") +
+          "</div>" +
+          '<div class="doc-card__number">' +
+          escapeHtml(masked) +
+          "</div>" +
+          "</div>" +
+          '<span class="doc-card__chev" aria-hidden="true">›</span>' +
+          "</button>";
+      }
+      list.innerHTML = html;
+    }
+
+    var contactsListBound = false;
+
+    function bindContactsList() {
+      if (contactsListBound) return;
+      var list = document.getElementById("contacts-list");
+      if (!list) return;
+      contactsListBound = true;
+      list.addEventListener("click", function (e) {
+        var row = e.target.closest(".visit-card");
+        if (!row) return;
+        var idx = parseInt(row.getAttribute("data-index"), 10);
+        if (!isNaN(idx)) showDetail("contact", idx);
+      });
+      list.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var row = e.target.closest(".visit-card");
+        if (!row) return;
+        e.preventDefault();
+        var idx = parseInt(row.getAttribute("data-index"), 10);
+        if (!isNaN(idx)) showDetail("contact", idx);
+      });
+    }
+
+    function renderContacts() {
+      bindContactsList();
+      var list = document.getElementById("contacts-list");
+      if (!list) return;
+      var contacts = vaultData.contacts || [];
+      if (contacts.length === 0) {
+        list.innerHTML =
+          '<div class="cards-empty">' +
+          '<div class="cards-empty__icon" aria-hidden="true">👤</div>' +
+          '<p class="cards-empty__line">NO CONTACTS YET</p>' +
+          '<p class="cards-empty__line">TAP + TO ADD ONE</p>' +
+          "</div>";
+        return;
+      }
+      var html = "";
+      for (var i = 0; i < contacts.length; i++) {
+        var c = contacts[i];
+        var col = nameAvatarColor(c.name);
+        var ini = escapeHtml(initialsFromName(c.name));
+        var delay = i * 0.06;
+        var avatarStyle =
+          "background:" +
+          colorAlpha(col, 0.13) +
+          ";border:1px solid " +
+          colorAlpha(col, 0.27) +
+          ";color:" +
+          col;
+        html +=
+          '<button type="button" class="visit-card" style="animation-delay:' +
+          delay +
+          's" data-index="' +
+          i +
+          '" aria-label="View contact ' +
+          escapeHtml((c.name || "Contact").replace(/"/g, "")) +
+          '">' +
+          '<div class="visit-card__top">' +
+          '<div class="visit-card__avatar" style="' +
+          avatarStyle +
+          '">' +
+          ini +
+          "</div>" +
+          '<div class="visit-card__meta">' +
+          '<p class="visit-card__name">' +
+          escapeHtml(c.name || "Unnamed") +
+          "</p>" +
+          (c.role && String(c.role).trim()
+            ? '<p class="visit-card__role">' + escapeHtml(String(c.role).trim()) + "</p>"
+            : "") +
+          (c.company && String(c.company).trim()
+            ? '<p class="visit-card__company">' + escapeHtml(String(c.company).trim()) + "</p>"
+            : "") +
+          "</div></div>";
+        var contactRows = visitContactRowsHtml(c);
+        if (contactRows) {
+          html += '<hr class="visit-card__divider" />' + contactRows;
+        }
+        html += "</button>";
+      }
+      list.innerHTML = html;
+    }
+
+    function bindCardsList() {
+      if (cardsListBound) return;
+      var list = document.getElementById("cards-list");
+      if (!list) return;
+      cardsListBound = true;
+      list.addEventListener("click", function (e) {
+        var card = e.target.closest(".credit-card");
+        if (!card) return;
+        var idx = parseInt(card.getAttribute("data-index"), 10);
+        if (!isNaN(idx)) showDetail("card", idx);
+      });
+      list.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var card = e.target.closest(".credit-card");
+        if (!card) return;
+        e.preventDefault();
+        var idx = parseInt(card.getAttribute("data-index"), 10);
+        if (!isNaN(idx)) showDetail("card", idx);
+      });
+    }
+
+    function renderCards() {
+      bindCardsList();
+      var list = document.getElementById("cards-list");
+      if (!list) return;
+      var cards = vaultData.cards || [];
+      if (cards.length === 0) {
+        list.innerHTML =
+          '<div class="cards-empty">' +
+          '<div class="cards-empty__icon" aria-hidden="true">💳</div>' +
+          '<p class="cards-empty__line">NO CARDS YET</p>' +
+          '<p class="cards-empty__line">TAP + TO ADD ONE</p>' +
+          "</div>";
+        return;
+      }
+      var html = "";
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        var cls = networkToCardClass(c.network);
+        var emoji = networkToEmoji(c.network);
+        var numLine = formatCardNumberDisplay(c.number);
+        var name = c.name || "CARDHOLDER";
+        var exp = c.expiry || "••/••";
+        var delay = i * 0.06;
+        html +=
+          '<button type="button" class="credit-card ' +
+          cls +
+          '" style="animation-delay:' +
+          delay +
+          's" data-index="' +
+          i +
+          '" aria-label="View card ' +
+          escapeHtml((c.bank || "Card").replace(/"/g, "")) +
+          '">' +
+          '<div class="credit-card__inner">' +
+          '<div class="credit-card__top">' +
+          '<span class="credit-card__bank">' +
+          escapeHtml(c.bank || "Bank") +
+          "</span>" +
+          '<span class="credit-card__network-emoji" aria-hidden="true">' +
+          emoji +
+          "</span>" +
+          "</div>" +
+          '<div class="credit-card__chip" aria-hidden="true"></div>' +
+          '<p class="credit-card__number">' +
+          escapeHtml(numLine) +
+          "</p>" +
+          '<div class="credit-card__bottom">' +
+          '<span class="credit-card__name">' +
+          escapeHtml(name) +
+          "</span>" +
+          '<div class="credit-card__exp-block">' +
+          '<div class="credit-card__exp-label">EXPIRES</div>' +
+          '<div class="credit-card__exp">' +
+          escapeHtml(exp) +
+          "</div>" +
+          "</div>" +
+          "</div>" +
+          "</div>" +
+          "</button>";
+      }
+      list.innerHTML = html;
+    }
+
+    function renderAll() {
+      renderCards();
+      renderDocs();
+      renderContacts();
+      updateSyncIndicator();
+    }
+
+    function wireAddCardForm() {
+      var num = document.getElementById("add-card-number");
+      var exp = document.getElementById("add-card-expiry");
+      if (num) {
+        num.oninput = function () {
+          var v = num.value.replace(/\D/g, "").slice(0, 19);
+          var parts = [];
+          for (var i = 0; i < v.length; i += 4) parts.push(v.slice(i, i + 4));
+          num.value = parts.join(" ");
+        };
+      }
+      if (exp) {
+        exp.oninput = function () {
+          var v = exp.value.replace(/\D/g, "").slice(0, 4);
+          exp.value = v.length > 2 ? v.slice(0, 2) + "/" + v.slice(2) : v;
+        };
+      }
+    }
+
+    function openAddModal() {
+      var title = document.getElementById("add-modal-heading");
+      var content = document.getElementById("add-modal-content");
+      var el = document.getElementById("add-modal");
+      if (content) {
+        content.textContent = "";
+        content.innerHTML = "";
+      }
+      if (currentTab === "contacts") {
+        if (title) title.textContent = "Add Visiting Card";
+        if (content) {
+          content.innerHTML =
+            '<label class="lock-form__label" for="add-contact-name">Full Name</label>' +
+            '<input id="add-contact-name" class="lock-form__input" type="text" autocomplete="off" />' +
+            '<label class="lock-form__label" for="add-contact-role" style="margin-top:14px">Role / Designation</label>' +
+            '<input id="add-contact-role" class="lock-form__input" type="text" autocomplete="off" />' +
+            '<label class="lock-form__label" for="add-contact-company" style="margin-top:14px">Company</label>' +
+            '<input id="add-contact-company" class="lock-form__input" type="text" autocomplete="off" />' +
+            '<label class="lock-form__label" for="add-contact-phone" style="margin-top:14px">Phone</label>' +
+            '<input id="add-contact-phone" class="lock-form__input" type="tel" autocomplete="off" />' +
+            '<label class="lock-form__label" for="add-contact-email" style="margin-top:14px">Email</label>' +
+            '<input id="add-contact-email" class="lock-form__input" type="email" autocomplete="off" />' +
+            '<label class="lock-form__label" for="add-contact-website" style="margin-top:14px">Website</label>' +
+            '<input id="add-contact-website" class="lock-form__input" type="url" autocomplete="off" />' +
+            '<label class="lock-form__label" for="add-contact-notes" style="margin-top:14px">Notes</label>' +
+            '<textarea id="add-contact-notes" class="lock-form__input" rows="3" autocomplete="off" style="resize:vertical;min-height:72px"></textarea>' +
+            '<button type="button" class="lock-form__submit krypt-btn" style="margin-top:20px" onclick="void saveItem();">Save</button>' +
+            '<button type="button" class="lock-form__ghost krypt-btn" onclick="closeModal(\'add-modal\')">Cancel</button>';
+        }
+      } else if (currentTab === "docs") {
+        if (title) title.textContent = "Add Document";
+        if (content) {
+          content.innerHTML =
+            '<label class="lock-form__label" for="add-doc-type">Document Type</label>' +
+            '<select id="add-doc-type" class="lock-form__input">' +
+            '<option value="aadhaar">Aadhaar</option>' +
+            '<option value="pan">PAN</option>' +
+            '<option value="passport">Passport</option>' +
+            '<option value="licence">Driving Licence</option>' +
+            '<option value="voter">Voter ID</option>' +
+            '<option value="other">Other</option>' +
+            "</select>" +
+            '<label class="lock-form__label" for="add-doc-name" style="margin-top:14px">Name on Document</label>' +
+            '<input id="add-doc-name" class="lock-form__input" type="text" autocomplete="off" />' +
+            '<label class="lock-form__label" for="add-doc-number" style="margin-top:14px">Document Number</label>' +
+            '<input id="add-doc-number" class="lock-form__input" type="text" autocomplete="off" />' +
+            '<label class="lock-form__label" for="add-doc-expiry" style="margin-top:14px">Expiry (optional)</label>' +
+            '<input id="add-doc-expiry" class="lock-form__input" type="text" autocomplete="off" />' +
+            '<label class="lock-form__label" for="add-doc-notes" style="margin-top:14px">Notes (optional)</label>' +
+            '<textarea id="add-doc-notes" class="lock-form__input" rows="3" autocomplete="off" style="resize:vertical;min-height:72px"></textarea>' +
+            '<button type="button" class="lock-form__submit krypt-btn" style="margin-top:20px" onclick="void saveItem();">Save</button>' +
+            '<button type="button" class="lock-form__ghost krypt-btn" onclick="closeModal(\'add-modal\')">Cancel</button>';
+        }
+      } else if (currentTab === "cards") {
+        if (title) title.textContent = "Add Payment Card";
+        if (content) {
+          content.innerHTML =
+            '<label class="lock-form__label" for="add-card-bank">Bank Name</label>' +
+            '<input id="add-card-bank" class="lock-form__input" type="text" autocomplete="off" />' +
+            '<label class="lock-form__label" for="add-card-number" style="margin-top:14px">Card Number</label>' +
+            '<input id="add-card-number" class="lock-form__input" type="text" inputmode="numeric" autocomplete="off" />' +
+            '<div class="add-form__row">' +
+            '<div><label class="lock-form__label" for="add-card-expiry">Expiry (MM/YY)</label>' +
+            '<input id="add-card-expiry" class="lock-form__input" type="text" inputmode="numeric" autocomplete="off" /></div>' +
+            '<div><label class="lock-form__label" for="add-card-cvv">CVV</label>' +
+            '<input id="add-card-cvv" class="lock-form__input" type="text" inputmode="numeric" autocomplete="off" /></div>' +
+            "</div>" +
+            '<label class="lock-form__label" for="add-card-name" style="margin-top:14px">Cardholder Name</label>' +
+            '<input id="add-card-name" class="lock-form__input" type="text" autocomplete="off" />' +
+            '<label class="lock-form__label" for="add-card-network" style="margin-top:14px">Network</label>' +
+            '<select id="add-card-network" class="lock-form__input">' +
+            '<option value="visa">Visa</option>' +
+            '<option value="mastercard">Mastercard</option>' +
+            '<option value="rupay">RuPay</option>' +
+            '<option value="amex">Amex</option>' +
+            '<option value="other">Other</option>' +
+            "</select>" +
+            '<label class="lock-form__label" for="add-card-pin" style="margin-top:14px">PIN (optional)</label>' +
+            '<input id="add-card-pin" class="lock-form__input" type="password" autocomplete="off" />' +
+            '<button type="button" class="lock-form__submit krypt-btn" style="margin-top:20px" onclick="void saveItem();">Save</button>' +
+            '<button type="button" class="lock-form__ghost krypt-btn" onclick="closeModal(\'add-modal\')">Cancel</button>';
+          wireAddCardForm();
+        }
+      } else {
+        if (title) title.textContent = "Add item";
+        if (content) {
+          content.innerHTML =
+            '<p class="mono" style="font-size:0.85rem;color:var(--text-muted);margin:8px 0 0">Open Cards, Docs, or Contacts to add an item.</p>' +
+            '<button type="button" class="lock-form__ghost krypt-btn" style="margin-top:20px" onclick="closeModal(\'add-modal\')">Close</button>';
+        }
+      }
+      if (el) {
+        el.classList.add("open");
+        el.setAttribute("aria-hidden", "false");
+      }
+    }
+
+    async function saveItem() {
+      normalizeVaultData();
+      if (currentTab === "contacts") {
+        var cn = document.getElementById("add-contact-name");
+        var cr = document.getElementById("add-contact-role");
+        var cc = document.getElementById("add-contact-company");
+        var cp = document.getElementById("add-contact-phone");
+        var ce = document.getElementById("add-contact-email");
+        var cw = document.getElementById("add-contact-website");
+        var cnotes = document.getElementById("add-contact-notes");
+        if (!cn) return;
+        var nameVal = cn.value.trim();
+        if (!nameVal) {
+          showToast("Name required");
+          return;
+        }
+        var contact = {
+          name: nameVal,
+          role: cr && cr.value.trim() ? cr.value.trim() : "",
+          company: cc && cc.value.trim() ? cc.value.trim() : "",
+          phone: cp && cp.value.trim() ? cp.value.trim() : "",
+          email: ce && ce.value.trim() ? ce.value.trim() : "",
+          website: cw && cw.value.trim() ? cw.value.trim() : "",
+          notes: cnotes && cnotes.value.trim() ? cnotes.value.trim() : ""
+        };
+        vaultData.contacts.push(contact);
+        await saveVault();
+        closeModal("add-modal");
+        renderContacts();
+        showToast("Saved to vault ✓");
+        return;
+      }
+      if (currentTab === "docs") {
+        var dt = document.getElementById("add-doc-type");
+        var dn = document.getElementById("add-doc-name");
+        var dnum = document.getElementById("add-doc-number");
+        var dexp = document.getElementById("add-doc-expiry");
+        var dnotes = document.getElementById("add-doc-notes");
+        if (!dt || !dn || !dnum) return;
+        var numVal = dnum.value.trim();
+        if (!numVal) {
+          showToast("Document number required");
+          return;
+        }
+        var doc = {
+          docType: dt.value,
+          name: dn.value.trim(),
+          number: numVal,
+          expiry: dexp && dexp.value.trim() ? dexp.value.trim() : "",
+          notes: dnotes && dnotes.value.trim() ? dnotes.value.trim() : ""
+        };
+        vaultData.docs.push(doc);
+        await saveVault();
+        closeModal("add-modal");
+        renderDocs();
+        showToast("Saved to vault ✓");
+        return;
+      }
+      if (currentTab !== "cards") return;
+      var bank = document.getElementById("add-card-bank");
+      var num = document.getElementById("add-card-number");
+      var exp = document.getElementById("add-card-expiry");
+      var cvv = document.getElementById("add-card-cvv");
+      var name = document.getElementById("add-card-name");
+      var net = document.getElementById("add-card-network");
+      var pin = document.getElementById("add-card-pin");
+      if (!bank || !num || !exp || !cvv || !name || !net) return;
+      var numRaw = num.value.replace(/\D/g, "");
+      if (numRaw.length < 13) {
+        showToast("Invalid card number");
+        return;
+      }
+      var card = {
+        bank: bank.value.trim(),
+        number: numRaw,
+        expiry: exp.value.trim(),
+        cvv: cvv.value.trim(),
+        name: name.value.trim(),
+        network: net.value,
+        pin: pin && pin.value ? pin.value : ""
+      };
+      vaultData.cards.push(card);
+      await saveVault();
+      closeModal("add-modal");
+      renderCards();
+      showToast("Saved to vault ✓");
+    }
+
+    function bindDetailModal() {
+      if (detailModalBound) return;
+      var body = document.getElementById("detail-modal-body");
+      if (!body) return;
+      detailModalBound = true;
+      body.addEventListener("click", function (e) {
+        var t = e.target.closest("[data-detail-action]");
+        if (!t) return;
+        var action = t.getAttribute("data-detail-action");
+        var field = t.getAttribute("data-detail-field");
+        if (action === "toggle" && field) {
+          revealed[field] = !revealed[field];
+          if (detailViewCtx.type === "card") renderDetailCard();
+          else if (detailViewCtx.type === "doc") renderDetailDoc();
+        }
+        if (action === "copy" && field) void copyDetailField(field);
+      });
+    }
+
+    function formatNumberFull(digits) {
+      var d = String(digits || "").replace(/\D/g, "");
+      var parts = [];
+      for (var i = 0; i < d.length; i += 4) parts.push(d.slice(i, i + 4));
+      return parts.join(" ");
+    }
+
+    function renderDetailCard() {
+      bindDetailModal();
+      var body = document.getElementById("detail-modal-body");
+      if (!body || detailViewCtx.type !== "card") return;
+      var idx = detailViewCtx.idx;
+      var c = vaultData.cards[idx];
+      if (!c) {
+        closeModal("detail-modal");
+        return;
+      }
+      var numShown = revealed.number ? formatNumberFull(c.number) : formatCardNumberDisplay(c.number);
+      var cvvShown = maskCvv(c.cvv, revealed.cvv);
+      var pinShown = maskPin(c.pin, revealed.pin);
+      var hasPin = !!(c.pin && String(c.pin).length);
+      var numRow =
+        '<div class="detail-field">' +
+        '<span class="detail-field__label">CARD NUMBER</span>' +
+        '<div class="detail-field__row">' +
+        '<span class="detail-field__value">' +
+        escapeHtml(numShown) +
+        "</span>" +
+        '<button type="button" class="detail-icon-btn icon-btn" data-detail-action="toggle" data-detail-field="number" aria-label="Toggle card number">' +
+        "👁</button>" +
+        '<button type="button" class="detail-icon-btn icon-btn" data-detail-action="copy" data-detail-field="number" aria-label="Copy card number">📋</button>' +
+        "</div></div>";
+      var cvvRow =
+        '<div class="detail-field">' +
+        '<span class="detail-field__label">CVV</span>' +
+        '<div class="detail-field__row">' +
+        '<span class="detail-field__value">' +
+        escapeHtml(cvvShown) +
+        "</span>" +
+        '<button type="button" class="detail-icon-btn icon-btn" data-detail-action="toggle" data-detail-field="cvv" aria-label="Toggle CVV">👁</button>' +
+        '<button type="button" class="detail-icon-btn icon-btn" data-detail-action="copy" data-detail-field="cvv" aria-label="Copy CVV">📋</button>' +
+        "</div></div>";
+      var pinRow =
+        '<div class="detail-field">' +
+        '<span class="detail-field__label">PIN</span>' +
+        '<div class="detail-field__row">' +
+        '<span class="detail-field__value">' +
+        escapeHtml(pinShown) +
+        "</span>" +
+        (hasPin
+          ? '<button type="button" class="detail-icon-btn icon-btn" data-detail-action="toggle" data-detail-field="pin" aria-label="Toggle PIN">👁</button>' +
+            '<button type="button" class="detail-icon-btn icon-btn" data-detail-action="copy" data-detail-field="pin" aria-label="Copy PIN">📋</button>'
+          : "") +
+        "</div></div>";
+      body.innerHTML =
+        '<h2 id="detail-modal-heading" class="tab-panel__title">' +
+        escapeHtml(c.bank || "Card") +
+        "</h2>" +
+        numRow +
+        '<div class="detail-field">' +
+        '<span class="detail-field__label">CARDHOLDER</span>' +
+        '<div class="detail-field__row"><span class="detail-field__value">' +
+        escapeHtml(c.name || "—") +
+        "</span></div></div>" +
+        '<div class="detail-field">' +
+        '<span class="detail-field__label">EXPIRY</span>' +
+        '<div class="detail-field__row"><span class="detail-field__value">' +
+        escapeHtml(c.expiry || "—") +
+        "</span></div></div>" +
+        cvvRow +
+        '<div class="detail-field">' +
+        '<span class="detail-field__label">NETWORK</span>' +
+        '<div class="detail-field__row"><span class="detail-field__value">' +
+        escapeHtml(networkToLabel(c.network)) +
+        "</span></div></div>" +
+        pinRow +
+        '<button type="button" class="detail-delete krypt-btn" onclick="void deleteItem(\'card\',' +
+        idx +
+        ');">Delete card</button>';
+    }
+
+    function formatNotesHtml(s) {
+      if (!s) return "—";
+      return String(s)
+        .split("\n")
+        .map(function (line) {
+          return escapeHtml(line);
+        })
+        .join("<br>");
+    }
+
+    function renderDetailDoc() {
+      bindDetailModal();
+      var body = document.getElementById("detail-modal-body");
+      if (!body || detailViewCtx.type !== "doc") return;
+      var idx = detailViewCtx.idx;
+      var d = vaultData.docs[idx];
+      if (!d) {
+        closeModal("detail-modal");
+        return;
+      }
+      var numShown = revealed.number ? String(d.number || "") : maskDoc(d.number);
+      var numRow =
+        '<div class="detail-field">' +
+        '<span class="detail-field__label">DOCUMENT NUMBER</span>' +
+        '<div class="detail-field__row">' +
+        '<span class="detail-field__value">' +
+        escapeHtml(numShown) +
+        "</span>" +
+        '<button type="button" class="detail-icon-btn icon-btn" data-detail-action="toggle" data-detail-field="number" aria-label="Toggle document number">' +
+        "👁</button>" +
+        '<button type="button" class="detail-icon-btn icon-btn" data-detail-action="copy" data-detail-field="number" aria-label="Copy document number">📋</button>' +
+        "</div></div>";
+      body.innerHTML =
+        '<h2 id="detail-modal-heading" class="tab-panel__title">' +
+        escapeHtml(d.name || "Document") +
+        "</h2>" +
+        '<div class="detail-field">' +
+        '<span class="detail-field__label">TYPE</span>' +
+        '<div class="detail-field__row"><span class="detail-field__value">' +
+        escapeHtml(docTypeLabel(d.docType)) +
+        "</span></div></div>" +
+        '<div class="detail-field">' +
+        '<span class="detail-field__label">NAME</span>' +
+        '<div class="detail-field__row"><span class="detail-field__value">' +
+        escapeHtml(d.name || "—") +
+        "</span></div></div>" +
+        numRow +
+        '<div class="detail-field">' +
+        '<span class="detail-field__label">EXPIRY</span>' +
+        '<div class="detail-field__row"><span class="detail-field__value">' +
+        escapeHtml(d.expiry || "—") +
+        "</span></div></div>" +
+        '<div class="detail-field">' +
+        '<span class="detail-field__label">NOTES</span>' +
+        '<div class="detail-field__row"><span class="detail-field__value" style="white-space:normal">' +
+        formatNotesHtml(d.notes) +
+        "</span></div></div>" +
+        '<button type="button" class="detail-delete krypt-btn" onclick="void deleteItem(\'doc\',' +
+        idx +
+        ');">Delete document</button>';
+    }
+
+    function contactDetailRow(label, val, copyField) {
+      var has = val && String(val).trim();
+      var display = has ? escapeHtml(String(val).trim()) : "—";
+      var copyBtn = "";
+      if (has && copyField) {
+        copyBtn =
+          '<button type="button" class="detail-icon-btn icon-btn" data-detail-action="copy" data-detail-field="' +
+          copyField +
+          '" aria-label="Copy ' +
+          label +
+          '">📋</button>';
+      }
+      return (
+        '<div class="detail-field">' +
+        '<span class="detail-field__label">' +
+        label +
+        "</span>" +
+        '<div class="detail-field__row">' +
+        '<span class="detail-field__value">' +
+        display +
+        "</span>" +
+        copyBtn +
+        "</div></div>"
+      );
+    }
+
+    function renderDetailContact() {
+      bindDetailModal();
+      var body = document.getElementById("detail-modal-body");
+      if (!body || detailViewCtx.type !== "contact") return;
+      var idx = detailViewCtx.idx;
+      var c = vaultData.contacts[idx];
+      if (!c) {
+        closeModal("detail-modal");
+        return;
+      }
+      body.innerHTML =
+        '<h2 id="detail-modal-heading" class="tab-panel__title">' +
+        escapeHtml(c.name || "Contact") +
+        "</h2>" +
+        contactDetailRow("FULL NAME", c.name, null) +
+        contactDetailRow("ROLE", c.role, null) +
+        contactDetailRow("COMPANY", c.company, null) +
+        contactDetailRow("PHONE", c.phone, "phone") +
+        contactDetailRow("EMAIL", c.email, "email") +
+        contactDetailRow("WEBSITE", c.website, null) +
+        '<div class="detail-field">' +
+        '<span class="detail-field__label">NOTES</span>' +
+        '<div class="detail-field__row"><span class="detail-field__value" style="white-space:normal">' +
+        formatNotesHtml(c.notes) +
+        "</span></div></div>" +
+        '<button type="button" class="detail-delete krypt-btn" onclick="void deleteItem(\'contact\',' +
+        idx +
+        ');">Delete contact</button>';
+    }
+
+    function showDetail(type, idx) {
+      normalizeVaultData();
+      if (type === "card") {
+        if (idx < 0 || idx >= vaultData.cards.length) return;
+        detailViewCtx = { type: "card", idx: idx };
+        revealed = { number: false, cvv: false, pin: false };
+        renderDetailCard();
+      } else if (type === "doc") {
+        if (idx < 0 || idx >= vaultData.docs.length) return;
+        detailViewCtx = { type: "doc", idx: idx };
+        revealed = { number: false };
+        renderDetailDoc();
+      } else if (type === "contact") {
+        if (idx < 0 || idx >= vaultData.contacts.length) return;
+        detailViewCtx = { type: "contact", idx: idx };
+        revealed = {};
+        renderDetailContact();
+      } else return;
+      var modal = document.getElementById("detail-modal");
+      if (modal) {
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+      }
+    }
+
+    async function copyDetailField(field) {
+      var idx = detailViewCtx.idx;
+      var text = "";
+      if (detailViewCtx.type === "card") {
+        var c = vaultData.cards[idx];
+        if (!c) return;
+        if (field === "number") text = String(c.number || "").replace(/\D/g, "");
+        else if (field === "cvv") text = String(c.cvv || "");
+        else if (field === "pin") text = String(c.pin || "");
+      } else if (detailViewCtx.type === "doc") {
+        var d = vaultData.docs[idx];
+        if (!d) return;
+        if (field === "number") text = String(d.number || "");
+      } else if (detailViewCtx.type === "contact") {
+        var ct = vaultData.contacts[idx];
+        if (!ct) return;
+        if (field === "phone") text = String(ct.phone || "").trim();
+        else if (field === "email") text = String(ct.email || "").trim();
+      }
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Copied");
+      } catch (e) {
+        showToast("Copy failed");
+      }
+    }
+
+    async function deleteItem(type, idx) {
+      normalizeVaultData();
+      if (type === "card" && idx >= 0 && idx < vaultData.cards.length) {
+        vaultData.cards.splice(idx, 1);
+      } else if (type === "doc" && idx >= 0 && idx < vaultData.docs.length) {
+        vaultData.docs.splice(idx, 1);
+      } else if (type === "contact" && idx >= 0 && idx < vaultData.contacts.length) {
+        vaultData.contacts.splice(idx, 1);
+      }
+      await saveVault();
+      closeModal("detail-modal");
+      renderAll();
+      showToast("Deleted");
+    }
+
+    function b64(arr) {
+      var bytes = arr instanceof Uint8Array ? arr : new Uint8Array(arr);
+      var bin = "";
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function unb64(s) {
+      var bin = atob(s);
+      var out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function deriveKey(password, salt) {
+      var enc = new TextEncoder();
+      var keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, [
+        "deriveBits",
+        "deriveKey"
+      ]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encrypt(data, key) {
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      var enc = new TextEncoder();
+      var plaintext = enc.encode(JSON.stringify(data));
+      var ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, plaintext);
+      return {
+        iv: Array.from(iv),
+        data: Array.from(new Uint8Array(ciphertext))
+      };
+    }
+
+    async function decrypt(payload, key) {
+      var iv = new Uint8Array(payload.iv);
+      var data = new Uint8Array(payload.data);
+      var decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, data);
+      return JSON.parse(new TextDecoder().decode(decrypted));
+    }
+
+    async function saveVault() {
+      var saltStr = localStorage.getItem("krypt_salt");
+      if (!saltStr || !masterKey) return;
+      var salt = unb64(saltStr);
+      if (salt.length === 0) return;
+      var encrypted = await encrypt(vaultData, masterKey);
+      localStorage.setItem("krypt_vault", JSON.stringify(encrypted));
+    }
+
+    async function loadVault(key) {
+      var raw = localStorage.getItem("krypt_vault");
+      if (!raw) {
+        return { cards: [], docs: [], contacts: [] };
+      }
+      var payload = JSON.parse(raw);
+      return await decrypt(payload, key);
+    }
+
+    async function unlock() {
+      var input = document.getElementById("master-password");
+      var errEl = document.getElementById("lock-error");
+      if (!input || !errEl) return;
+      errEl.textContent = "";
+      var password = input.value;
+      if (!password || !String(password).trim()) {
+        errEl.textContent = "Enter your master password.";
+        return;
+      }
+      var saltB64 = localStorage.getItem("krypt_salt");
+      if (!saltB64) {
+        errEl.textContent = "No vault found — create one first.";
+        return;
+      }
+      try {
+        var salt = unb64(saltB64);
+        var key = await deriveKey(password, salt);
+        var loaded = await loadVault(key);
+        masterKey = key;
+        vaultData = loaded;
+        normalizeVaultData();
+        showScreen("app-screen");
+        switchTab(currentTab);
+        renderAll();
+      } catch (e) {
+        errEl.textContent = "Incorrect password";
+      }
+    }
+
+    async function createVault() {
+      var p1 = document.getElementById("setup-password");
+      var p2 = document.getElementById("setup-confirm");
+      var errEl = document.getElementById("setup-error");
+      if (!p1 || !p2 || !errEl) return;
+      errEl.textContent = "";
+      var a = p1.value;
+      var b = p2.value;
+      if (!a || String(a).length < 8) {
+        errEl.textContent = "Password must be at least 8 characters.";
+        return;
+      }
+      if (a !== b) {
+        errEl.textContent = "Passwords do not match.";
+        return;
+      }
+      var salt = crypto.getRandomValues(new Uint8Array(16));
+      localStorage.setItem("krypt_salt", b64(salt));
+      try {
+        var key = await deriveKey(a, salt);
+        masterKey = key;
+        vaultData = { cards: [], docs: [], contacts: [] };
+        await saveVault();
+        normalizeVaultData();
+        showScreen("app-screen");
+        switchTab(currentTab);
+        renderAll();
+      } catch (e) {
+        errEl.textContent = "Could not create vault.";
+      }
+    }
+
+    function lockVault() {
+      masterKey = null;
+      vaultData = { cards: [], docs: [], contacts: [] };
+      var mp = document.getElementById("master-password");
+      if (mp) mp.value = "";
+      var le = document.getElementById("lock-error");
+      if (le) le.textContent = "";
+      var sp = document.getElementById("setup-password");
+      var sc = document.getElementById("setup-confirm");
+      var se = document.getElementById("setup-error");
+      if (sp) sp.value = "";
+      if (sc) sc.value = "";
+      if (se) se.textContent = "";
+      currentTab = "cards";
+      switchTab("cards");
+      closeModal("add-modal");
+      closeModal("detail-modal");
+      closeModal("github-modal");
+      showScreen("lock-screen");
+    }
+
+    function updateLockScreenState() {
+      var btn = document.getElementById("unlock-submit-btn");
+      if (!btn) return;
+      var saltB64 = localStorage.getItem("krypt_salt");
+      if (!saltB64) {
+        btn.textContent = "No vault found — create one first.";
+        btn.classList.add("lock-submit--hint");
+        btn.disabled = true;
+      } else {
+        btn.textContent = "UNLOCK VAULT";
+        btn.classList.remove("lock-submit--hint");
+        btn.disabled = false;
+      }
+    }
+
+    function showScreen(id) {
+      var target = String(id).replace(/^#/, "");
+      var screens = document.querySelectorAll(".screen");
+      for (var i = 0; i < screens.length; i++) {
+        var el = screens[i];
+        var isActive = el.id === target;
+        el.classList.toggle("active", isActive);
+        el.setAttribute("aria-hidden", isActive ? "false" : "true");
+      }
+      if (target === "lock-screen") {
+        updateLockScreenState();
+      }
+    }
+
+    updateLockScreenState();
+
+    (function registerPwa() {
+      var pwaIconSvg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+        '<rect width="512" height="512" rx="96" fill="#050508"/>' +
+        '<text x="256" y="335" font-size="220" text-anchor="middle" fill="#ffffff" font-family="Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,system-ui,sans-serif">&#128274;</text>' +
+        "</svg>";
+      var iconDataUri = "data:image/svg+xml," + encodeURIComponent(pwaIconSvg);
+      var manifest = {
+        name: "KRYPT",
+        short_name: "KRYPT",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#050508",
+        theme_color: "#050508",
+        icons: [{ src: iconDataUri, sizes: "any", type: "image/svg+xml" }]
+      };
+      var mBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      var manifestLink = document.querySelector('link[rel="manifest"]');
+      if (manifestLink) manifestLink.href = URL.createObjectURL(mBlob);
+      var appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+      if (appleIcon) appleIcon.href = iconDataUri;
+
+      if ("serviceWorker" in navigator) {
+        var swSource =
+          "self.addEventListener('install',function(e){self.skipWaiting();});" +
+          "self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});" +
+          "self.addEventListener('fetch',function(e){e.respondWith(fetch(e.request).catch(function(){return new Response('',{status:503});}));});";
+        var swBlob = new Blob([swSource], { type: "application/javascript" });
+        var swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>
