@@ -31,6 +31,15 @@
       --ios-separator: rgba(84, 84, 88, 0.65);
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
       --font-mono: ui-monospace, "SF Mono", "Menlo", monospace;
+      /* Apple Wallet / iOS motion (CSS spring approximations) */
+      --wallet-spring: cubic-bezier(0.32, 0.72, 0, 1);
+      --wallet-spring-settle: cubic-bezier(0.16, 1, 0.3, 1);
+      --wallet-decelerate: cubic-bezier(0.25, 0.1, 0.25, 1);
+      --wallet-standard: cubic-bezier(0.33, 0, 0.2, 1);
+      --wallet-dur-sheet: 0.48s;
+      --wallet-dur-fade: 0.36s;
+      --wallet-dur-list: 0.52s;
+      --wallet-dur-press: 0.42s;
     }
 
     *, *::before, *::after {
@@ -125,10 +134,21 @@
       align-items: center;
     }
 
-    @keyframes fadeUp {
+    @keyframes walletLockRise {
       from {
         opacity: 0;
-        transform: translateY(16px);
+        transform: translateY(20px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes walletListReveal {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
       }
       to {
         opacity: 1;
@@ -136,11 +156,24 @@
       }
     }
 
-    @keyframes slideUp {
+    @keyframes walletScreenEnter {
       from {
-        transform: translateY(100%);
+        opacity: 0;
+        transform: translateY(28px);
       }
       to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes walletTabContentIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
         transform: translateY(0);
       }
     }
@@ -151,7 +184,7 @@
       align-items: center;
       text-align: center;
       margin-bottom: 56px;
-      animation: fadeUp 0.6s ease both;
+      animation: walletLockRise 0.62s var(--wallet-spring-settle) both;
     }
 
     .lock-logo__icon {
@@ -189,7 +222,7 @@
     .lock-form {
       width: 100%;
       max-width: 340px;
-      animation: fadeUp 0.6s ease 0.1s both;
+      animation: walletLockRise 0.62s var(--wallet-spring-settle) 0.08s both;
     }
 
     .lock-form__label {
@@ -274,24 +307,31 @@
     }
 
     .krypt-btn {
-      transition: transform 0.12s ease, opacity 0.12s ease;
+      transition: transform var(--wallet-dur-press) var(--wallet-spring-settle),
+        opacity var(--wallet-dur-fade) var(--wallet-decelerate);
     }
 
     .krypt-btn:active {
-      transform: scale(0.98);
-      opacity: 0.9;
+      transform: scale(0.97);
+      opacity: 0.88;
+      transition-duration: 0.1s;
+      transition-timing-function: var(--wallet-standard);
     }
 
     .icon-btn {
-      transition: transform 0.12s ease;
+      transition: transform var(--wallet-dur-press) var(--wallet-spring-settle);
     }
 
     .icon-btn:active {
-      transform: scale(0.93);
+      transform: scale(0.92);
+      transition-duration: 0.1s;
+      transition-timing-function: var(--wallet-standard);
     }
 
     #fab-btn.fab:active {
-      transform: scale(0.92);
+      transform: scale(0.9);
+      transition-duration: 0.1s;
+      transition-timing-function: var(--wallet-standard);
     }
 
     .lock-divider {
@@ -493,7 +533,8 @@
       justify-content: center;
       border: none;
       cursor: pointer;
-      transition: transform 0.15s ease, filter 0.15s ease, opacity 0.12s ease;
+      transition: transform var(--wallet-dur-press) var(--wallet-spring-settle), filter var(--wallet-dur-fade) var(--wallet-decelerate),
+        opacity var(--wallet-dur-fade) var(--wallet-decelerate);
     }
 
     .wallet-header-add.fab:hover {
@@ -519,7 +560,8 @@
       line-height: 1;
       cursor: pointer;
       color: var(--text);
-      transition: background 0.15s ease, transform 0.12s ease;
+      transition: background var(--wallet-dur-fade) var(--wallet-decelerate),
+        transform var(--wallet-dur-press) var(--wallet-spring-settle);
     }
 
     .app-icon-btn:hover {
@@ -703,21 +745,39 @@
 
     .app-content {
       flex: 1;
-      overflow-x: hidden;
-      overflow-y: auto;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
       padding: 8px 0 calc(88px + env(safe-area-inset-bottom, 0px));
-      -webkit-overflow-scrolling: touch;
     }
 
     .tab-panel {
-      display: none;
-      overflow: visible;
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding: 0 20px;
-      position: relative;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(16px);
+      transition: opacity var(--wallet-dur-fade) var(--wallet-decelerate),
+        transform var(--wallet-dur-sheet) var(--wallet-spring), visibility 0s var(--wallet-dur-fade);
     }
 
     .tab-panel.active {
-      display: block;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+      transition: opacity var(--wallet-dur-fade) var(--wallet-decelerate),
+        transform var(--wallet-dur-sheet) var(--wallet-spring), visibility 0s 0s;
+      z-index: 1;
     }
 
     .tab-panel__title {
@@ -793,7 +853,8 @@
       text-align: left;
       font: inherit;
       color: inherit;
-      transition: background 0.15s ease, transform 0.15s ease;
+      transition: background var(--wallet-dur-fade) var(--wallet-decelerate),
+        transform var(--wallet-dur-press) var(--wallet-spring-settle);
     }
 
     .visit-card:hover,
@@ -802,7 +863,9 @@
     }
 
     .visit-card:active {
-      transform: scale(0.98);
+      transform: scale(0.97);
+      transition-duration: 0.12s;
+      transition-timing-function: var(--wallet-standard);
     }
 
     .visit-card:focus-visible {
@@ -912,7 +975,8 @@
       text-align: left;
       font: inherit;
       color: inherit;
-      transition: transform 0.15s ease, background 0.15s ease;
+      transition: transform var(--wallet-dur-press) var(--wallet-spring-settle),
+        background var(--wallet-dur-fade) var(--wallet-decelerate);
     }
 
     .doc-card:hover,
@@ -921,7 +985,9 @@
     }
 
     .doc-card:active {
-      transform: scale(0.98);
+      transform: scale(0.97);
+      transition-duration: 0.12s;
+      transition-timing-function: var(--wallet-standard);
       background: var(--surface-hover);
     }
 
@@ -1001,6 +1067,7 @@
       text-align: center;
       padding: 48px 16px 32px;
       color: var(--text-muted);
+      animation: walletListReveal 0.55s var(--wallet-spring-settle) both;
     }
 
     .cards-empty__icon {
@@ -1022,7 +1089,7 @@
     .credit-card,
     .doc-card,
     .visit-card {
-      animation: fadeUp 0.5s ease backwards;
+      animation: walletListReveal var(--wallet-dur-list) var(--wallet-spring-settle) backwards;
     }
 
     .credit-card {
@@ -1041,11 +1108,14 @@
       border: none;
       font: inherit;
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      transition: transform var(--wallet-dur-press) var(--wallet-spring-settle),
+        box-shadow var(--wallet-dur-fade) var(--wallet-decelerate);
     }
 
     .credit-card:active {
-      transform: scale(0.98);
+      transform: scale(0.97);
+      transition-duration: 0.12s;
+      transition-timing-function: var(--wallet-standard);
     }
 
     .credit-card:focus-visible {
@@ -1318,7 +1388,8 @@
     .app-tab-item .tab-icon {
       font-size: 24px;
       line-height: 1;
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      transition: transform var(--wallet-dur-press) var(--wallet-spring-settle),
+        opacity var(--wallet-dur-fade) var(--wallet-decelerate);
       opacity: 0.65;
     }
 
@@ -1352,20 +1423,36 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      display: none;
+      display: flex;
       align-items: flex-end;
       justify-content: stretch;
       z-index: 100;
-      background: rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      background: rgba(0, 0, 0, 0);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      transition: opacity var(--wallet-dur-fade) var(--wallet-decelerate),
+        visibility 0s var(--wallet-dur-fade), background var(--wallet-dur-fade) var(--wallet-decelerate),
+        backdrop-filter var(--wallet-dur-fade) var(--wallet-decelerate),
+        -webkit-backdrop-filter var(--wallet-dur-fade) var(--wallet-decelerate);
     }
 
     .modal-overlay.open {
-      display: flex;
+      pointer-events: auto;
+      opacity: 1;
+      visibility: visible;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: opacity var(--wallet-dur-fade) var(--wallet-decelerate),
+        visibility 0s 0s, background var(--wallet-dur-fade) var(--wallet-decelerate),
+        backdrop-filter var(--wallet-dur-fade) var(--wallet-decelerate),
+        -webkit-backdrop-filter var(--wallet-dur-fade) var(--wallet-decelerate);
     }
 
-    .modal-sheet {
+    .modal-overlay .modal-sheet {
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
@@ -1374,7 +1461,13 @@
       border: none;
       border-radius: 12px 12px 0 0;
       padding: 10px 20px calc(40px + env(safe-area-inset-bottom, 0px));
-      animation: slideUp 0.45s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+      transform: translate3d(0, 100%, 0);
+      transition: transform var(--wallet-dur-sheet) var(--wallet-spring);
+      will-change: transform;
+    }
+
+    .modal-overlay.open .modal-sheet {
+      transform: translate3d(0, 0, 0);
     }
 
     .modal-sheet__handle {
@@ -1406,12 +1499,50 @@
       color: var(--text);
       text-align: center;
       pointer-events: none;
-      transform: translateX(-50%) translateY(-80px);
-      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      opacity: 0;
+      transform: translateX(-50%) translateY(-12px) scale(0.92);
+      transition: transform 0.48s var(--wallet-spring-settle), opacity 0.32s var(--wallet-decelerate);
     }
 
     #toast.show {
-      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .screen.wallet-screen-enter {
+      animation: walletScreenEnter 0.58s var(--wallet-spring-settle) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --wallet-dur-sheet: 0.001s;
+        --wallet-dur-fade: 0.001s;
+        --wallet-dur-list: 0.001s;
+        --wallet-dur-press: 0.001s;
+      }
+
+      .lock-logo,
+      .lock-form {
+        animation: none;
+      }
+
+      .credit-card,
+      .doc-card,
+      .visit-card {
+        animation: none;
+      }
+
+      .cards-empty {
+        animation: none;
+      }
+
+      .screen.wallet-screen-enter {
+        animation: none;
+      }
+
+      .modal-overlay .modal-sheet {
+        will-change: auto;
+      }
     }
 
   </style>
@@ -1822,12 +1953,31 @@
         "</div>";
     }
 
-    function closeModal(id) {
+    function closeModal(id, instant) {
       var el = document.getElementById(String(id).replace(/^#/, ""));
-      if (el) {
+      if (!el) return;
+      if (!el.classList.contains("open")) return;
+      if (instant) {
         el.classList.remove("open");
         el.setAttribute("aria-hidden", "true");
+        return;
       }
+      var sheet = el.querySelector(".modal-sheet");
+      var done = false;
+      function cleanup() {
+        if (done) return;
+        done = true;
+        el.setAttribute("aria-hidden", "true");
+        if (sheet) sheet.removeEventListener("transitionend", onEnd);
+        clearTimeout(fallback);
+      }
+      function onEnd(ev) {
+        if (ev.target !== sheet || ev.propertyName !== "transform") return;
+        cleanup();
+      }
+      var fallback = setTimeout(cleanup, 560);
+      if (sheet) sheet.addEventListener("transitionend", onEnd);
+      el.classList.remove("open");
     }
 
     var toastHideTimer = null;
@@ -2059,7 +2209,7 @@
         var icon = docTypeIcon(d.docType);
         var typeLbl = docTypeLabel(d.docType);
         var masked = maskDoc(d.number);
-        var delay = i * 0.06;
+        var delay = i * 0.05;
         html +=
           '<button type="button" class="doc-card" style="animation-delay:' +
           delay +
@@ -2132,7 +2282,7 @@
         var c = contacts[i];
         var col = nameAvatarColor(c.name);
         var ini = escapeHtml(initialsFromName(c.name));
-        var delay = i * 0.06;
+        var delay = i * 0.05;
         var avatarStyle =
           "background:" +
           colorAlpha(col, 0.13) +
@@ -2217,7 +2367,7 @@
         var numLine = formatCardNumberDisplay(c.number);
         var name = c.name || "CARDHOLDER";
         var exp = c.expiry || "••/••";
-        var delay = i * 0.06;
+        var delay = i * 0.05;
         html +=
           '<button type="button" class="credit-card ' +
           cls +
@@ -2899,9 +3049,9 @@
       if (se) se.textContent = "";
       currentTab = "cards";
       switchTab("cards");
-      closeModal("add-modal");
-      closeModal("detail-modal");
-      closeModal("github-modal");
+      closeModal("add-modal", true);
+      closeModal("detail-modal", true);
+      closeModal("github-modal", true);
       showScreen("lock-screen");
     }
 
@@ -2924,10 +3074,18 @@
       var target = String(id).replace(/^#/, "");
       var screens = document.querySelectorAll(".screen");
       for (var i = 0; i < screens.length; i++) {
-        var el = screens[i];
+        screens[i].classList.remove("wallet-screen-enter");
+      }
+      for (var j = 0; j < screens.length; j++) {
+        var el = screens[j];
         var isActive = el.id === target;
         el.classList.toggle("active", isActive);
         el.setAttribute("aria-hidden", isActive ? "false" : "true");
+      }
+      var incoming = document.getElementById(target);
+      if (incoming && incoming.classList.contains("active")) {
+        void incoming.offsetWidth;
+        incoming.classList.add("wallet-screen-enter");
       }
       if (target === "lock-screen") {
         updateLockScreenState();
