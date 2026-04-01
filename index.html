@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#050508" />
+  <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KRYPT" />
@@ -11,23 +11,26 @@
   <title>KRYPT</title>
   <link rel="manifest" href="" />
   <link rel="apple-touch-icon" href="" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #050508;
-      --surface: rgba(255, 255, 255, 0.04);
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f0eeea;
-      --text-muted: rgba(240, 238, 234, 0.4);
-      --accent: #c8f135;
-      --accent-dim: rgba(200, 241, 53, 0.12);
-      --accent-glow: rgba(200, 241, 53, 0.45);
-      --radius: 20px;
-      --radius-sm: 12px;
-      --border-bright: rgba(255, 255, 255, 0.16);
-      --surface-hover: rgba(255, 255, 255, 0.08);
+      /* Apple Wallet / iOS dark HIG–aligned */
+      --bg: #000000;
+      --surface: #1c1c1e;
+      --surface-elevated: #2c2c2e;
+      --border: rgba(84, 84, 88, 0.45);
+      --text: #ffffff;
+      --text-muted: rgba(235, 235, 245, 0.6);
+      --accent: #0a84ff;
+      --accent-dim: rgba(10, 132, 255, 0.22);
+      --accent-glow: rgba(10, 132, 255, 0.35);
+      --radius: 12px;
+      --radius-sm: 10px;
+      --radius-card: 14px;
+      --border-bright: rgba(84, 84, 88, 0.65);
+      --surface-hover: #3a3a3c;
+      --ios-separator: rgba(84, 84, 88, 0.65);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "Menlo", monospace;
     }
 
     *, *::before, *::after {
@@ -44,35 +47,11 @@
       position: relative;
       background: var(--bg);
       color: var(--text);
-      font-family: "Syne", system-ui, sans-serif;
+      font-family: var(--font-sans);
       font-weight: 400;
       line-height: 1.45;
       overflow-x: hidden;
-    }
-
-    body::before,
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    body::before {
-      background: radial-gradient(
-        ellipse 80% 60% at 0% 0%,
-        rgba(200, 241, 53, 0.18) 0%,
-        transparent 55%
-      );
-    }
-
-    body::after {
-      background: radial-gradient(
-        ellipse 70% 55% at 100% 100%,
-        rgba(80, 140, 255, 0.14) 0%,
-        transparent 50%
-      );
+      -webkit-font-smoothing: antialiased;
     }
 
     .app-root {
@@ -81,10 +60,7 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: max(1.25rem, env(safe-area-inset-top))
-        max(1.25rem, env(safe-area-inset-right))
-        max(1.25rem, env(safe-area-inset-bottom))
-        max(1.25rem, env(safe-area-inset-left));
+      padding: 0;
     }
 
     .screen {
@@ -120,20 +96,20 @@
 
     .setup-screen-title {
       margin: 0 0 12px;
-      font-family: "Syne", system-ui, sans-serif;
-      font-weight: 800;
+      font-family: var(--font-sans);
+      font-weight: 700;
       font-size: 28px;
-      letter-spacing: 4px;
-      color: var(--accent);
+      letter-spacing: 0.36px;
+      color: var(--text);
       text-align: center;
     }
 
     .setup-explain {
       margin: 0 0 20px;
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 11px;
+      font-family: var(--font-sans);
+      font-size: 13px;
       font-weight: 400;
-      line-height: 1.55;
+      line-height: 1.47;
       color: var(--text-muted);
       text-align: center;
     }
@@ -182,9 +158,8 @@
       width: 72px;
       height: 72px;
       border-radius: 18px;
-      background: var(--accent-dim);
-      border: 1px solid var(--accent-glow);
-      box-shadow: 0 0 40px var(--accent-glow);
+      background: var(--surface);
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -195,21 +170,20 @@
 
     .lock-logo__title {
       margin: 0 0 10px;
-      font-family: "Syne", system-ui, sans-serif;
-      font-weight: 800;
-      font-size: 36px;
-      letter-spacing: 8px;
-      color: var(--accent);
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 34px;
+      letter-spacing: 0.37px;
+      color: var(--text);
     }
 
     .lock-logo__subtitle {
       margin: 0;
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 11px;
+      font-family: var(--font-sans);
+      font-size: 15px;
       font-weight: 400;
-      letter-spacing: 2px;
+      letter-spacing: -0.24px;
       color: var(--text-muted);
-      text-transform: uppercase;
     }
 
     .lock-form {
@@ -220,12 +194,11 @@
 
     .lock-form__label {
       display: block;
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 10px;
+      font-family: var(--font-sans);
+      font-size: 13px;
       font-weight: 400;
-      letter-spacing: 2px;
+      letter-spacing: -0.08px;
       color: var(--text-muted);
-      text-transform: uppercase;
       margin-bottom: 8px;
     }
 
@@ -233,11 +206,11 @@
       width: 100%;
       padding: 14px 16px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
+      border: none;
       background: var(--surface);
       color: var(--text);
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 1rem;
+      font-family: var(--font-sans);
+      font-size: 17px;
       font-weight: 400;
     }
 
@@ -248,15 +221,14 @@
 
     .lock-form__input:focus {
       outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-dim);
+      box-shadow: 0 0 0 2px var(--accent);
     }
 
     .lock-form__error {
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 11px;
+      font-family: var(--font-sans);
+      font-size: 13px;
       font-weight: 400;
-      color: #ff4d6d;
+      color: #ff453a;
       min-height: 16px;
       margin-top: 8px;
     }
@@ -269,18 +241,17 @@
       border: none;
       border-radius: var(--radius-sm);
       background: var(--accent);
-      color: var(--bg);
-      font-family: "Syne", system-ui, sans-serif;
-      font-weight: 700;
-      font-size: 0.875rem;
-      letter-spacing: 2px;
-      text-transform: uppercase;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 17px;
+      letter-spacing: -0.41px;
       cursor: pointer;
       transition: filter 0.15s ease, transform 0.12s ease, opacity 0.12s ease;
     }
 
     .lock-form__submit:hover {
-      filter: brightness(1.06);
+      filter: brightness(1.08);
     }
 
     .lock-form__submit:focus-visible {
@@ -340,10 +311,10 @@
     }
 
     .lock-divider__text {
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 10px;
+      font-family: var(--font-sans);
+      font-size: 13px;
       font-weight: 400;
-      letter-spacing: 2px;
+      color: var(--text-muted);
       flex-shrink: 0;
     }
 
@@ -352,23 +323,20 @@
       width: 100%;
       padding: 14px 20px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-muted);
-      font-family: "Syne", system-ui, sans-serif;
+      border: none;
+      background: var(--surface-elevated);
+      color: var(--accent);
+      font-family: var(--font-sans);
       font-weight: 600;
-      font-size: 0.8125rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      font-size: 17px;
+      letter-spacing: -0.41px;
       cursor: pointer;
       transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, transform 0.12s ease,
         opacity 0.12s ease;
     }
 
     .lock-form__ghost:hover {
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--surface-hover);
     }
 
     .lock-form__ghost:focus-visible {
@@ -377,7 +345,7 @@
     }
 
     .mono {
-      font-family: "DM Mono", ui-monospace, monospace;
+      font-family: var(--font-mono);
       font-weight: 400;
     }
 
@@ -427,8 +395,8 @@
     }
 
     .btn:hover {
-      background: rgba(200, 241, 53, 0.2);
-      border-color: rgba(200, 241, 53, 0.35);
+      background: rgba(10, 132, 255, 0.28);
+      border-color: rgba(10, 132, 255, 0.45);
     }
 
     .btn:focus-visible {
@@ -450,21 +418,20 @@
 
     input[type="password"],
     input[type="text"] {
-      font-family: "DM Mono", ui-monospace, monospace;
+      font-family: var(--font-sans);
       font-weight: 400;
       font-size: 1rem;
       width: 100%;
       padding: 0.75rem 1rem;
       border-radius: calc(var(--radius) - 8px);
-      border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.35);
+      border: none;
+      background: var(--surface);
       color: var(--text);
     }
 
     input:focus {
       outline: none;
-      border-color: rgba(200, 241, 53, 0.45);
-      box-shadow: 0 0 0 3px var(--accent-dim);
+      box-shadow: 0 0 0 2px var(--accent);
     }
 
     #app-screen.screen {
@@ -479,47 +446,84 @@
     }
 
     .app-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       flex-shrink: 0;
-      padding: calc(56px + env(safe-area-inset-top, 0px)) 24px 0;
+      padding: calc(52px + env(safe-area-inset-top, 0px)) 20px 8px;
     }
 
-    .app-header__brand {
-      font-family: "Syne", system-ui, sans-serif;
-      font-weight: 800;
-      font-size: 22px;
-      letter-spacing: 5px;
-      color: var(--accent);
+    .app-header__row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .app-header__large-title {
+      margin: 0;
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 34px;
+      line-height: 1.1;
+      letter-spacing: 0.37px;
+      color: var(--text);
     }
 
     .app-header__actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      flex-shrink: 0;
+      padding-top: 4px;
+    }
+
+    .wallet-header-add.fab {
+      position: static;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1;
+      box-shadow: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease, opacity 0.12s ease;
+    }
+
+    .wallet-header-add.fab:hover {
+      filter: brightness(1.08);
+    }
+
+    .wallet-header-add.fab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     .app-icon-btn {
-      width: 40px;
-      height: 40px;
+      width: 34px;
+      height: 34px;
       padding: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface);
-      font-size: 18px;
+      border: none;
+      border-radius: 50%;
+      background: var(--surface-elevated);
+      font-size: 17px;
       line-height: 1;
       cursor: pointer;
-      color: inherit;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      color: var(--text);
+      transition: background 0.15s ease, transform 0.12s ease;
     }
 
     .app-icon-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.12);
+      background: var(--surface-hover);
     }
 
     .app-icon-btn:focus-visible {
@@ -528,21 +532,31 @@
     }
 
     #sync-indicator.synced {
-      border-color: var(--accent);
-      background: rgba(52, 211, 153, 0.16);
+      background: rgba(52, 199, 89, 0.22);
     }
 
     #sync-indicator.synced:hover {
-      background: rgba(52, 211, 153, 0.22);
-      border-color: var(--accent);
+      background: rgba(52, 199, 89, 0.3);
+    }
+
+    .wallet-sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .github-modal__instructions {
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 11px;
+      font-family: var(--font-sans);
+      font-size: 13px;
       font-weight: 400;
       color: var(--text-muted);
-      line-height: 1.55;
+      line-height: 1.47;
       margin: 0 0 18px;
     }
 
@@ -562,9 +576,9 @@
 
     .sync-status-card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
+      border: none;
+      border-radius: var(--radius);
+      padding: 20px;
     }
 
     .sync-status-row {
@@ -580,32 +594,32 @@
     }
 
     .sync-status-label {
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 10px;
+      font-family: var(--font-sans);
+      font-size: 13px;
       font-weight: 400;
-      letter-spacing: 2px;
+      letter-spacing: -0.08px;
       color: var(--text-muted);
       flex-shrink: 0;
     }
 
     .sync-status-value {
-      font-family: "Syne", system-ui, sans-serif;
-      font-size: 13px;
-      font-weight: 700;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
       text-align: right;
     }
 
     .sync-status-value--connected {
-      color: var(--accent);
+      color: #30d158;
     }
 
     .sync-status-value--disconnected {
-      color: #ff4d6d;
+      color: #ff453a;
     }
 
     .sync-repo-value {
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
       font-weight: 400;
       color: var(--text);
       text-align: right;
@@ -614,17 +628,17 @@
     }
 
     .sync-info-box {
-      background: var(--accent-dim);
-      border: 1px solid var(--accent);
+      background: rgba(10, 132, 255, 0.12);
+      border: 0.5px solid rgba(10, 132, 255, 0.35);
       border-radius: var(--radius-sm);
       padding: 16px 18px;
     }
 
     .sync-info-box__text {
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 11px;
+      font-family: var(--font-sans);
+      font-size: 13px;
       font-weight: 400;
-      line-height: 1.55;
+      line-height: 1.47;
       color: var(--text);
       margin: 0;
     }
@@ -643,12 +657,11 @@
       border: none;
       border-radius: var(--radius-sm);
       background: var(--accent);
-      color: var(--bg);
-      font-family: "Syne", system-ui, sans-serif;
-      font-weight: 700;
-      font-size: 0.8rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 17px;
+      letter-spacing: -0.41px;
       cursor: pointer;
       transition: filter 0.15s ease, transform 0.12s ease, opacity 0.12s ease;
     }
@@ -667,23 +680,20 @@
       width: 100%;
       padding: 14px 20px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-muted);
-      font-family: "Syne", system-ui, sans-serif;
+      border: none;
+      background: var(--surface-elevated);
+      color: var(--accent);
+      font-family: var(--font-sans);
       font-weight: 600;
-      font-size: 0.75rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      font-size: 17px;
+      letter-spacing: -0.41px;
       cursor: pointer;
       transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, transform 0.12s ease,
         opacity 0.12s ease;
     }
 
     .sync-btn-ghost:hover {
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--surface-hover);
     }
 
     .sync-btn-ghost:focus-visible {
@@ -695,13 +705,15 @@
       flex: 1;
       overflow-x: hidden;
       overflow-y: auto;
-      padding: 24px 24px calc(90px + env(safe-area-inset-bottom, 0px));
+      padding: 8px 0 calc(88px + env(safe-area-inset-bottom, 0px));
       -webkit-overflow-scrolling: touch;
     }
 
     .tab-panel {
       display: none;
       overflow: visible;
+      padding: 0 20px;
+      position: relative;
     }
 
     .tab-panel.active {
@@ -709,13 +721,19 @@
     }
 
     .tab-panel__title {
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 13px;
-      font-weight: 400;
-      letter-spacing: 3px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      margin: 0 0 16px;
+      margin: 0 0 12px;
+      font-family: var(--font-sans);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.35px;
+      color: var(--text);
+    }
+
+    .modal-sheet .tab-panel__title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.38px;
+      margin-bottom: 16px;
     }
 
     #cards-list,
@@ -732,11 +750,44 @@
       gap: 16px;
     }
 
+    #cards-list.wallet-card-stack {
+      gap: 0;
+      align-items: center;
+      padding-bottom: 12px;
+    }
+
+    #cards-list.wallet-card-stack .credit-card {
+      width: 100%;
+      max-width: 380px;
+      margin-bottom: -46%;
+      position: relative;
+      z-index: var(--stack-z, 1);
+      aspect-ratio: 1.586 / 1;
+      min-height: 0;
+      height: auto;
+      border-radius: var(--radius-card);
+      padding: clamp(16px, 4vw, 22px);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.1) inset,
+        0 12px 40px rgba(0, 0, 0, 0.55),
+        0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    #cards-list.wallet-card-stack .credit-card:last-child {
+      margin-bottom: 0;
+    }
+
+    #cards-list.wallet-card-stack .credit-card__inner {
+      min-height: 0;
+      flex: 1;
+      justify-content: space-between;
+    }
+
     .visit-card {
       width: 100%;
-      padding: 20px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      border: none;
       background: var(--surface);
       cursor: pointer;
       text-align: left;
@@ -805,7 +856,7 @@
 
     .visit-card__company {
       font-size: 13px;
-      color: rgba(240, 238, 234, 0.55);
+      color: rgba(235, 235, 245, 0.55);
       margin: 0;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -813,8 +864,8 @@
     }
 
     .visit-card__divider {
-      height: 1px;
-      background: var(--surface);
+      height: 0.5px;
+      background: var(--ios-separator);
       margin: 14px 0 10px;
       border: none;
     }
@@ -840,8 +891,8 @@
     }
 
     .visit-card__row-val {
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 11px;
+      font-family: var(--font-sans);
+      font-size: 15px;
       font-weight: 400;
       word-break: break-all;
       min-width: 0;
@@ -851,11 +902,11 @@
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       width: 100%;
-      padding: 20px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      border: none;
       background: var(--surface);
       cursor: pointer;
       text-align: left;
@@ -913,17 +964,16 @@
     }
 
     .doc-card__type {
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 10px;
+      font-family: var(--font-sans);
+      font-size: 12px;
       font-weight: 400;
-      letter-spacing: 2px;
+      letter-spacing: -0.08px;
       color: var(--text-muted);
-      text-transform: uppercase;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
 
     .doc-card__name {
-      font-size: 15px;
+      font-size: 17px;
       font-weight: 600;
       line-height: 1.3;
       margin-bottom: 4px;
@@ -933,16 +983,16 @@
     }
 
     .doc-card__number {
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 13px;
+      font-family: var(--font-mono);
+      font-size: 15px;
       color: var(--text-muted);
     }
 
     .doc-card__chev {
       flex-shrink: 0;
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 300;
-      color: var(--text-muted);
+      color: rgba(235, 235, 245, 0.35);
       line-height: 1;
       padding-left: 4px;
     }
@@ -961,12 +1011,12 @@
     }
 
     .cards-empty__line {
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 11px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: -0.24px;
       margin: 0;
-      line-height: 1.6;
+      line-height: 1.47;
     }
 
     .credit-card,
@@ -977,7 +1027,7 @@
 
     .credit-card {
       position: relative;
-      border-radius: 20px;
+      border-radius: var(--radius-card);
       padding: 24px;
       min-height: 190px;
       display: flex;
@@ -1086,10 +1136,10 @@
     }
 
     .credit-card__number {
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 17px;
+      font-family: var(--font-mono);
+      font-size: clamp(14px, 3.8vw, 17px);
       font-weight: 400;
-      letter-spacing: 4px;
+      letter-spacing: 0.12em;
       margin: 4px 0 0;
       white-space: nowrap;
       overflow: hidden;
@@ -1121,17 +1171,18 @@
     }
 
     .credit-card__exp-label {
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 8px;
-      letter-spacing: 1.5px;
+      font-family: var(--font-sans);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
       opacity: 0.75;
       margin-bottom: 2px;
     }
 
     .credit-card__exp {
-      font-family: "DM Mono", ui-monospace, monospace;
+      font-family: var(--font-mono);
       font-size: 13px;
-      letter-spacing: 2px;
+      letter-spacing: 0.08em;
     }
 
     .add-form__row {
@@ -1158,11 +1209,12 @@
     }
 
     .detail-field__label {
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 10px;
-      letter-spacing: 2px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: -0.08px;
       color: var(--text-muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       display: block;
     }
 
@@ -1174,8 +1226,8 @@
 
     .detail-field__value {
       flex: 1;
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 14px;
+      font-family: var(--font-mono);
+      font-size: 17px;
       word-break: break-all;
       min-width: 0;
     }
@@ -1212,14 +1264,13 @@
       width: 100%;
       padding: 14px;
       border-radius: var(--radius-sm);
-      border: 1px solid rgba(255, 77, 109, 0.45);
-      background: rgba(255, 77, 109, 0.1);
-      color: #ff4d6d;
-      font-family: "Syne", system-ui, sans-serif;
-      font-weight: 700;
-      font-size: 0.8rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      border: none;
+      background: rgba(255, 69, 58, 0.15);
+      color: #ff453a;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 17px;
+      letter-spacing: -0.41px;
       cursor: pointer;
       transition: transform 0.12s ease, opacity 0.12s ease, background 0.15s ease;
     }
@@ -1228,41 +1279,8 @@
       background: rgba(255, 77, 109, 0.18);
     }
 
-    #fab-btn.fab {
-      position: fixed;
-      bottom: calc(90px + env(safe-area-inset-bottom, 0px));
-      right: max(24px, env(safe-area-inset-right, 0px));
-      width: 56px;
-      height: 56px;
-      padding: 0;
-      border: none;
-      border-radius: 18px;
-      background: var(--accent);
-      color: var(--bg);
-      font-family: "Syne", system-ui, sans-serif;
-      font-size: 26px;
-      font-weight: 400;
-      line-height: 1;
-      cursor: pointer;
-      box-shadow: 0 8px 32px var(--accent-glow);
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-
-    #fab-btn.fab:hover {
-      filter: brightness(1.05);
-    }
-
-    #fab-btn.fab:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
-    }
-
     #fab-btn.fab.fab-btn--hidden {
-      display: none;
+      display: none !important;
     }
 
     .app-tabbar {
@@ -1273,12 +1291,12 @@
       display: flex;
       align-items: stretch;
       justify-content: space-around;
-      padding: 10px max(8px, env(safe-area-inset-right, 0px))
-        calc(10px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
-      background: rgba(5, 5, 8, 0.88);
-      border-top: 1px solid var(--border);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
+      padding: 6px max(4px, env(safe-area-inset-right, 0px))
+        calc(8px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+      background: rgba(28, 28, 30, 0.92);
+      border-top: 0.5px solid var(--ios-separator);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
       z-index: 40;
     }
 
@@ -1288,28 +1306,32 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 4px 4px;
+      gap: 2px;
+      padding: 6px 4px;
       background: none;
       border: none;
       cursor: pointer;
-      color: inherit;
+      color: var(--text-muted);
       font: inherit;
     }
 
     .app-tab-item .tab-icon {
-      font-size: 22px;
+      font-size: 24px;
       line-height: 1;
-      transition: transform 0.2s ease;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      opacity: 0.65;
     }
 
     .app-tab-item .tab-label {
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 9px;
-      font-weight: 400;
-      letter-spacing: 1.5px;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: -0.1px;
       color: var(--text-muted);
-      text-transform: uppercase;
+    }
+
+    .app-tab-item.active {
+      color: var(--accent);
     }
 
     .app-tab-item.active .tab-label {
@@ -1317,7 +1339,8 @@
     }
 
     .app-tab-item.active .tab-icon {
-      transform: scale(1.15);
+      transform: none;
+      opacity: 1;
     }
 
     .app-tab-item:focus-visible {
@@ -1347,19 +1370,19 @@
       max-height: 90vh;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      background: #0e0e12;
-      border: 1px solid var(--border-bright);
-      border-radius: 28px 28px 0 0;
-      padding: 12px 24px calc(48px + env(safe-area-inset-bottom, 0px));
-      animation: slideUp 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      background: var(--surface-elevated);
+      border: none;
+      border-radius: 12px 12px 0 0;
+      padding: 10px 20px calc(40px + env(safe-area-inset-bottom, 0px));
+      animation: slideUp 0.45s cubic-bezier(0.32, 0.72, 0, 1) forwards;
     }
 
     .modal-sheet__handle {
-      width: 40px;
-      height: 4px;
-      border-radius: 2px;
-      margin: 0 auto 16px;
-      background: var(--border-bright);
+      width: 36px;
+      height: 5px;
+      border-radius: 100px;
+      margin: 0 auto 12px;
+      background: rgba(235, 235, 245, 0.3);
       flex-shrink: 0;
     }
 
@@ -1374,11 +1397,11 @@
       z-index: 300;
       max-width: calc(100vw - 48px);
       padding: 12px 20px;
-      background: #1a1a1a;
-      border: 1px solid var(--border-bright);
-      border-radius: 30px;
-      font-family: "DM Mono", ui-monospace, monospace;
-      font-size: 12px;
+      background: var(--surface-elevated);
+      border: 0.5px solid var(--ios-separator);
+      border-radius: 14px;
+      font-family: var(--font-sans);
+      font-size: 15px;
       font-weight: 400;
       color: var(--text);
       text-align: center;
@@ -1400,7 +1423,7 @@
         <div class="lock-logo">
           <div class="lock-logo__icon" aria-hidden="true">🔒</div>
           <h1 class="lock-logo__title">KRYPT</h1>
-          <p class="lock-logo__subtitle">YOUR ENCRYPTED VAULT</p>
+          <p class="lock-logo__subtitle">Private on this device</p>
         </div>
         <form class="lock-form" id="lock-form" action="#" method="post" novalidate onsubmit="event.preventDefault(); void unlock();">
           <label class="lock-form__label" for="master-password">MASTER PASSWORD</label>
@@ -1440,28 +1463,30 @@
 
     <div id="app-screen" class="screen" aria-hidden="true">
       <header class="app-header">
-        <span class="app-header__brand">KRYPT</span>
-        <div class="app-header__actions">
-          <button type="button" id="sync-indicator" class="app-icon-btn icon-btn" aria-label="Sync status" onclick="switchTab('sync')">☁️</button>
-          <button type="button" class="app-icon-btn icon-btn" aria-label="Lock vault" onclick="lockVault()">🔒</button>
+        <div class="app-header__row">
+          <h1 id="app-header-title" class="app-header__large-title">Wallet</h1>
+          <div class="app-header__actions">
+            <button type="button" id="fab-btn" class="fab wallet-header-add" onclick="openAddModal()" aria-label="Add">+</button>
+            <button type="button" id="sync-indicator" class="app-icon-btn icon-btn" aria-label="Sync status" onclick="switchTab('sync')">☁️</button>
+            <button type="button" class="app-icon-btn icon-btn" aria-label="Lock vault" onclick="lockVault()">🔒</button>
+          </div>
         </div>
       </header>
       <div class="app-content">
         <div id="tab-cards" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-cards" aria-hidden="false">
-          <h2 class="tab-panel__title">Cards</h2>
-          <div id="cards-list"></div>
+          <h2 class="tab-panel__title wallet-sr-only">Cards</h2>
+          <div id="cards-list" class="wallet-card-stack"></div>
         </div>
         <div id="tab-docs" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-docs" aria-hidden="true">
-          <h2 class="tab-panel__title">Documents</h2>
+          <h2 class="tab-panel__title wallet-sr-only">Documents</h2>
           <div id="docs-list"></div>
         </div>
         <div id="tab-contacts" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-contacts" aria-hidden="true">
-          <h2 class="tab-panel__title">Contacts</h2>
+          <h2 class="tab-panel__title wallet-sr-only">Contacts</h2>
           <div id="contacts-list"></div>
         </div>
         <div id="tab-sync" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-sync" aria-hidden="true"></div>
       </div>
-      <button type="button" id="fab-btn" class="fab" onclick="openAddModal()">+</button>
       <nav class="app-tabbar" aria-label="Main" role="tablist">
         <button type="button" class="app-tab-item active" data-tab="cards" id="tab-btn-cards" role="tab" aria-selected="true" onclick="switchTab('cards')">
           <span class="tab-icon" aria-hidden="true">💳</span>
@@ -1469,7 +1494,7 @@
         </button>
         <button type="button" class="app-tab-item" data-tab="docs" id="tab-btn-docs" role="tab" aria-selected="false" onclick="switchTab('docs')">
           <span class="tab-icon" aria-hidden="true">📄</span>
-          <span class="tab-label">Docs</span>
+          <span class="tab-label">Documents</span>
         </button>
         <button type="button" class="app-tab-item" data-tab="contacts" id="tab-btn-contacts" role="tab" aria-selected="false" onclick="switchTab('contacts')">
           <span class="tab-icon" aria-hidden="true">👤</span>
@@ -1545,6 +1570,13 @@
       }
       var fab = document.getElementById("fab-btn");
       if (fab) fab.classList.toggle("fab-btn--hidden", tab === "sync");
+      var ht = document.getElementById("app-header-title");
+      if (ht) {
+        if (tab === "cards") ht.textContent = "Wallet";
+        else if (tab === "docs") ht.textContent = "Documents";
+        else if (tab === "contacts") ht.textContent = "Contacts";
+        else if (tab === "sync") ht.textContent = "Sync";
+      }
       if (tab === "sync") renderSyncTab();
     }
 
@@ -1779,7 +1811,7 @@
           "</div>";
       }
       panel.innerHTML =
-        '<h2 class="tab-panel__title">Sync</h2>' +
+        '<h2 class="tab-panel__title wallet-sr-only">Sync</h2>' +
         '<div class="sync-tab-layout">' +
         '<div class="sync-status-card">' +
         statusRow1 +
@@ -1919,7 +1951,7 @@
       return "Other";
     }
 
-    var AVATAR_PALETTE = ["#C8F135", "#60A5FA", "#F59E0B", "#A78BFA", "#FF4D6D", "#34D399"];
+    var AVATAR_PALETTE = ["#0A84FF", "#5E5CE6", "#FF9F0A", "#BF5AF2", "#FF453A", "#30D158"];
 
     function hexToRgb(hex) {
       var h = String(hex || "").replace("#", "");
@@ -2189,7 +2221,9 @@
         html +=
           '<button type="button" class="credit-card ' +
           cls +
-          '" style="animation-delay:' +
+          '" style="--stack-z:' +
+          (50 - i) +
+          ";animation-delay:" +
           delay +
           's" data-index="' +
           i +
@@ -2905,7 +2939,7 @@
     (function registerPwa() {
       var pwaIconSvg =
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
-        '<rect width="512" height="512" rx="96" fill="#050508"/>' +
+        '<rect width="512" height="512" rx="96" fill="#000000"/>' +
         '<text x="256" y="335" font-size="220" text-anchor="middle" fill="#ffffff" font-family="Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,system-ui,sans-serif">&#128274;</text>' +
         "</svg>";
       var iconDataUri = "data:image/svg+xml," + encodeURIComponent(pwaIconSvg);
@@ -2914,8 +2948,8 @@
         short_name: "KRYPT",
         start_url: ".",
         display: "standalone",
-        background_color: "#050508",
-        theme_color: "#050508",
+        background_color: "#000000",
+        theme_color: "#000000",
         icons: [{ src: iconDataUri, sizes: "any", type: "image/svg+xml" }]
       };
       var mBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
